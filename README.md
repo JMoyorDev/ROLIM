@@ -8,6 +8,46 @@
 * **Student Booking Portal:** Allows students to browse lab hardware, check live availability status, and book equipment online.
 * **QR Return Scanner:** Built-in camera scanner for quick check-in and automatic stock updates.
 
+## Backend API
+Import [`backend/database/rolim_schema.sql`](backend/database/rolim_schema.sql) into MySQL through phpMyAdmin or the MySQL CLI. The schema creates `rolim_db`, its tables (including `users`), QR counters, and four sample equipment records. For an existing installation created from the previous schema, run [`backend/database/migrations/20261115_authentication.sql`](backend/database/migrations/20261115_authentication.sql) once before using the authentication endpoints. Do not run that migration on a fresh database created from the updated schema.
+
+The PDO connection in [`backend/config/db.php`](backend/config/db.php) defaults to XAMPP's local MySQL (`root` with an empty password). Override it with the `ROLIM_DB_HOST`, `ROLIM_DB_NAME`, `ROLIM_DB_USER`, and `ROLIM_DB_PASSWORD` environment variables when needed. Apache/PHP must be able to write to `backend/uploads/` for photo uploads.
+
+All endpoints return JSON and use `http://localhost/rolim/backend/api/` as their base path. Admin and student accounts are separate roles in the same `users` table. Students create their own accounts through `POST register.php`; this endpoint always creates a student, so admin accounts must be provisioned by an administrator. To create the first admin, generate a hash with PHP CLI (`php -r "echo password_hash('replace-with-a-strong-password', PASSWORD_DEFAULT), PHP_EOL;"`) and insert it in MySQL with `INSERT INTO users (email, password_hash, role) VALUES ('admin@example.edu', '<generated-hash>', 'admin');`. Never store a plaintext password in the database.
+
+`POST login.php` and `POST register.php` accept JSON and set a server-side PHP session in an `HttpOnly`, `SameSite=Lax` cookie. Use the same origin for the frontend and API, serve the site over HTTPS on shared networks, and do not store credentials or session IDs in local storage. Browsers send the session cookie automatically for same-origin requests. First call `GET session.php`; it returns `{ "authenticated": true|false, "user": ..., "csrf_token": "..." }`. Include that token in the `X-CSRF-Token` header on every POST, including login, registration, booking, equipment creation, return, and logout. The token remains valid after login or registration. Login and registration return the safe user fields (`id`, `email`, `role`, `student_name`, `student_id`). Passwords must be 8–72 bytes. Example student registration:
+
+```json
+{
+  "email": "student@example.edu",
+  "password": "a-strong-password",
+  "student_name": "Alex Student",
+  "student_id": "S123456"
+}
+```
+
+The role checks are enforced by the API: students can book equipment, while admins can add equipment and process returns. `GET equipment.php` remains public. Unauthenticated protected requests return `401`; an authenticated user with the wrong role receives `403`.
+
+Authentication endpoints and request formats:
+
+* `POST register.php` — `email`, `password`, `student_name`, and `student_id`; creates a student account and signs it in.
+* `POST login.php` — `email` and `password`; signs in either role.
+* `GET session.php` — no request body; returns the current session user or `authenticated: false`.
+* `POST logout.php` — no request body; clears the session.
+
+For JSON requests, send `Content-Type: application/json`; for state-changing requests, also send `X-CSRF-Token` using the value from `session.php`. For example:
+
+```json
+{ "email": "student@example.edu", "password": "a-strong-password" }
+```
+
+The existing equipment and booking endpoints are:
+
+* `GET equipment.php?category=Sensors&search=ultrasonic` returns a filtered `equipment` list and `category_counts` containing available-unit totals for every category.
+* `POST equipment.php` accepts `name`, `category`, and positive integer `total_qty` as form fields or JSON. An optional multipart file field named `image` accepts JPEG, PNG, or WebP up to 5 MB. New equipment starts fully available; QR IDs are allocated sequentially per category.
+* `POST book.php` requires a student session and accepts `equipment_id`; the student's name and ID are taken from the signed-in account. A successful booking reduces available stock by one.
+* `POST return.php` requires an admin session and accepts exactly one of `qr_id` (to return the oldest active booking for that equipment) or `booking_id`. A successful return marks the booking returned and increases available stock by one.
+
 ## Team & Roles
 * **John** — Project Lead, Backend API & MySQL Database (`feature/backend-db`)
 * **Patricia** — Admin Dashboard & Student Booking UI (`feature/frontend-ui`)
