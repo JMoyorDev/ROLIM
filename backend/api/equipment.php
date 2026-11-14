@@ -64,6 +64,9 @@ if ($method === 'GET') {
 }
 
 if ($method === 'POST') {
+    require_csrf_token();
+    require_role('admin');
+
     $data = request_data();
     $name = isset($data['name']) && is_string($data['name']) ? trim($data['name']) : '';
     $category = isset($data['category']) && is_string($data['category']) ? $data['category'] : '';

@@ -7,6 +7,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     header('Allow: POST');
     json_response(['error' => 'Method not allowed.'], 405);
 }
+require_csrf_token();
+require_role('admin');
 
 $data = request_data();
 $hasBookingId = array_key_exists('booking_id', $data);

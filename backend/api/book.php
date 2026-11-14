@@ -7,6 +7,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     header('Allow: POST');
     json_response(['error' => 'Method not allowed.'], 405);
 }
+require_csrf_token();
+$user = require_role('student');
 
 $data = request_data();
 $equipmentId = filter_var(
@@ -14,21 +16,9 @@ $equipmentId = filter_var(
     FILTER_VALIDATE_INT,
     ['options' => ['min_range' => 1]]
 );
-$studentName = isset($data['student_name']) && is_string($data['student_name'])
-    ? trim($data['student_name'])
-    : '';
-$studentId = isset($data['student_id']) && (is_string($data['student_id']) || is_int($data['student_id']))
-    ? trim((string) $data['student_id'])
-    : '';
 
 if ($equipmentId === false) {
     json_response(['error' => 'equipment_id must be a positive whole number.'], 400);
-}
-if ($studentName === '' || strlen($studentName) > 120) {
-    json_response(['error' => 'student_name is required and must be at most 120 characters.'], 400);
-}
-if ($studentId === '' || strlen($studentId) > 64) {
-    json_response(['error' => 'student_id is required and must be at most 64 characters.'], 400);
 }
 
 try {
@@ -54,13 +44,14 @@ try {
     $update->execute(['id' => $equipmentId]);
 
     $insert = $pdo->prepare(
-        'INSERT INTO bookings (equipment_id, student_name, student_id)
-         VALUES (:equipment_id, :student_name, :student_id)'
+        'INSERT INTO bookings (equipment_id, user_id, student_name, student_id)
+         VALUES (:equipment_id, :user_id, :student_name, :student_id)'
     );
     $insert->execute([
         'equipment_id' => $equipmentId,
-        'student_name' => $studentName,
-        'student_id' => $studentId,
+        'user_id' => $user['id'],
+        'student_name' => $user['student_name'],
+        'student_id' => $user['student_id'],
     ]);
     $bookingId = (int) $pdo->lastInsertId();
     $availableQty = (int) $equipment['available_qty'] - 1;
@@ -78,8 +69,8 @@ json_response([
     'booking' => [
         'id' => $bookingId,
         'equipment_id' => (int) $equipmentId,
-        'student_name' => $studentName,
-        'student_id' => $studentId,
+        'student_name' => $user['student_name'],
+        'student_id' => $user['student_id'],
         'status' => 'Booked',
         'available_qty' => $availableQty,
     ],
