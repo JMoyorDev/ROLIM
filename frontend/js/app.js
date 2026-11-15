@@ -1,4 +1,6 @@
 import { addEquipment, bookEquipment, getEquipment, getSession } from "./api.js";
+import "./qr-generator.js";
+import "./qr-scanner.js";
 
 const CATEGORIES = ["All equipment", "Sensors", "Microcontrollers", "Actuators", "Power", "Other"];
 const CATEGORY_COLORS = {
@@ -13,6 +15,8 @@ let equipment = [];
 let studentFilter = "All equipment";
 let adminFilter = "All equipment";
 let refreshTimer;
+let qrGenerator = null;
+let qrScanner = null;
 
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (character) => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -42,9 +46,10 @@ function getAvailable(item) {
 }
 
 function getImage(item) {
-  const image = item.image_url ?? item.image ?? item.photo_url ?? item.photo ?? "";
+  const image = item.image_url ?? item.image_path ?? item.image ?? item.photo_url ?? item.photo ?? "";
   if (typeof image !== "string" || !image.trim()) return "";
   const value = image.trim();
+  if (/^uploads\/[a-z0-9_-]+\.(?:png|jpe?g|webp)$/i.test(value)) return `../backend/${value}`;
   if (/^(https?:\/\/|\/|\.\/|\.\.\/)/i.test(value)) return value;
   if (/^data:image\/(?:png|jpeg|webp);base64,/i.test(value)) return value;
   return "";
@@ -211,6 +216,7 @@ async function loadEquipment({ silent = false } = {}) {
   if (!silent) setStatus(page, "Loading equipment…");
   try {
     equipment = await getEquipment();
+    if (qrGenerator) qrGenerator.setItems(equipment);
     if (page === "student") renderStudent();
     else renderAdmin();
     setStatus(page, `Showing live inventory · Updated ${new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`);
@@ -277,6 +283,16 @@ function wireCommonInteractions() {
       if (event.target === dialog) dialog.close();
     });
   });
+  const qrModal = document.getElementById("qr-modal");
+  if (qrModal) {
+    qrModal.addEventListener("close", () => {
+      if (qrScanner) {
+        qrScanner.stop().catch((error) => {
+          console.error("Could not stop the ROLIM QR scanner.", error);
+        });
+      }
+    });
+  }
   document.querySelectorAll("[data-current-year]").forEach((element) => {
     element.textContent = new Date().getFullYear();
   });
@@ -298,12 +314,12 @@ function startAdminPage() {
   document.getElementById("equipment-form").addEventListener("submit", handleAddEquipment);
   document.getElementById("admin-equipment").addEventListener("click", (event) => {
     const button = event.target.closest('[data-qr-action="generate"]');
-    if (button) openQrModal("generate", button.dataset.qrId);
+    if (button && qrGenerator) qrGenerator.open(button.dataset.qrId);
   });
-  document.querySelectorAll('[data-qr-action="generate"],[data-qr-action="scan"]').forEach((button) => {
-    if (button.closest("#admin-equipment")) return;
-    button.addEventListener("click", () => openQrModal(button.dataset.qrAction));
+  document.querySelectorAll('[data-qr-action="scan"]').forEach((button) => {
+    button.addEventListener("click", openQrModal);
   });
+  qrGenerator = window.ROLIMQRGenerator.init({ items: equipment });
   renderAdmin();
   loadEquipment();
   refreshTimer = window.setInterval(() => {
@@ -311,13 +327,24 @@ function startAdminPage() {
   }, REFRESH_INTERVAL);
 }
 
-function openQrModal(action, qrId = "") {
-  const generating = action === "generate";
-  document.getElementById("qr-modal-title").textContent = generating ? "Generate / Download QR" : "Scan Return QR";
-  document.getElementById("qr-modal-copy").textContent = generating
-    ? `The QR generator integration will create printable PNG/JPG labels${qrId ? ` for equipment ${qrId}` : ""}. This button is ready for Ezekiel’s qr-generator.js module.`
-    : "The QR scanner integration will open the camera flow and process equipment returns. This button is ready for Ezekiel’s qr-scanner.js module.";
-  document.getElementById("qr-modal").showModal();
+function openQrModal() {
+  const dialog = document.getElementById("qr-modal");
+  document.getElementById("qr-modal-title").textContent = "Scan equipment return";
+  document.getElementById("qr-modal-copy").textContent = "Scan an equipment QR label to record the oldest active booking as returned.";
+  dialog.showModal();
+  try {
+    if (!qrScanner) {
+      qrScanner = window.ROLIMQRScanner.init({
+        containerId: "qr-scanner",
+        endpoint: "../backend/api/return.php",
+        onReturned: () => loadEquipment({ silent: true })
+      });
+    }
+    qrScanner.start();
+  } catch (error) {
+    console.error("Could not initialize the ROLIM QR scanner.", error);
+    document.getElementById("qr-modal-copy").textContent = `QR scanner unavailable: ${error.message}`;
+  }
 }
 
 wireCommonInteractions();

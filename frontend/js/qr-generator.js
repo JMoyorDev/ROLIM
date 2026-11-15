@@ -5,12 +5,13 @@
     { name: 'Sensors', prefix: 'SN' },
     { name: 'Microcontrollers', prefix: 'MC' },
     { name: 'Actuators', prefix: 'AC' },
-    { name: 'Power', prefix: 'PW' }
+    { name: 'Power', prefix: 'PW' },
+    { name: 'Other', prefix: 'OT' }
   ];
 
   function normalizeItem(item) {
     return {
-      id: String(item.id || item.qr_id || ''),
+      id: String(item.qr_id || item.id || ''),
       name: String(item.name || item.equipment_name || ''),
       category: String(item.category || item.category_name || '')
     };
@@ -110,8 +111,13 @@
       modal.hidden = true;
     }
 
-    function open() {
+    function open(itemId) {
       modal.hidden = false;
+      const selectedIndex = itemId
+        ? items.findIndex(function (item) { return item.id === String(itemId); })
+        : -1;
+      itemSelect.value = selectedIndex < 0 ? '' : String(selectedIndex);
+      itemSelect.dispatchEvent(new Event('change'));
       modal.querySelector('.rolim-qr-close').focus();
     }
 
@@ -137,7 +143,9 @@
       if (event.key === 'Escape' && !modal.hidden) close();
     });
     triggers.forEach(function (trigger) {
-      trigger.addEventListener('click', open);
+      trigger.addEventListener('click', function () {
+        open(trigger.dataset.qrId || '');
+      });
     });
 
     modal.querySelector('.rolim-qr-generate').addEventListener('click', function () {

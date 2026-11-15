@@ -88,6 +88,7 @@ if ($method === 'POST') {
 
     $imagePath = null;
     $destination = null;
+    $imageTemporaryPath = null;
     $movedUpload = false;
     if (isset($_FILES['image'])) {
         $upload = $_FILES['image'];
@@ -100,35 +101,41 @@ if ($method === 'POST') {
         ) {
             json_response(['error' => 'Invalid image upload.'], 400);
         }
-        if ($upload['error'] !== UPLOAD_ERR_OK) {
+        if ($upload['error'] === UPLOAD_ERR_NO_FILE) {
+            $upload = null;
+        } elseif ($upload['error'] !== UPLOAD_ERR_OK) {
             json_response(['error' => 'Image upload failed.'], 400);
         }
-        if (!is_uploaded_file($upload['tmp_name'])) {
-            json_response(['error' => 'Image upload is invalid.'], 400);
-        }
-        if ((int) $upload['size'] <= 0 || (int) $upload['size'] > 5 * 1024 * 1024) {
-            json_response(['error' => 'Image must be larger than 0 bytes and no more than 5 MB.'], 400);
-        }
 
-        $fileInfo = new finfo(FILEINFO_MIME_TYPE);
-        $mimeType = $fileInfo->file($upload['tmp_name']);
-        $allowedTypes = [
-            'image/jpeg' => 'jpg',
-            'image/png' => 'png',
-            'image/webp' => 'webp',
-        ];
-        if (!isset($allowedTypes[$mimeType])) {
-            json_response(['error' => 'Only JPEG, PNG, and WebP images are allowed.'], 400);
-        }
+        if ($upload !== null) {
+            if (!is_uploaded_file($upload['tmp_name'])) {
+                json_response(['error' => 'Image upload is invalid.'], 400);
+            }
+            if ((int) $upload['size'] <= 0 || (int) $upload['size'] > 5 * 1024 * 1024) {
+                json_response(['error' => 'Image must be larger than 0 bytes and no more than 5 MB.'], 400);
+            }
 
-        $uploadDirectory = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'uploads';
-        if (!is_dir($uploadDirectory) && !mkdir($uploadDirectory, 0755, true) && !is_dir($uploadDirectory)) {
-            error_log('ROLIM upload directory could not be created: ' . $uploadDirectory);
-            json_response(['error' => 'Image storage is unavailable.'], 500);
+            $fileInfo = new finfo(FILEINFO_MIME_TYPE);
+            $mimeType = $fileInfo->file($upload['tmp_name']);
+            $allowedTypes = [
+                'image/jpeg' => 'jpg',
+                'image/png' => 'png',
+                'image/webp' => 'webp',
+            ];
+            if (!isset($allowedTypes[$mimeType])) {
+                json_response(['error' => 'Only JPEG, PNG, and WebP images are allowed.'], 400);
+            }
+
+            $uploadDirectory = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'uploads';
+            if (!is_dir($uploadDirectory) && !mkdir($uploadDirectory, 0755, true) && !is_dir($uploadDirectory)) {
+                error_log('ROLIM upload directory could not be created: ' . $uploadDirectory);
+                json_response(['error' => 'Image storage is unavailable.'], 500);
+            }
+            $filename = bin2hex(random_bytes(16)) . '.' . $allowedTypes[$mimeType];
+            $destination = $uploadDirectory . DIRECTORY_SEPARATOR . $filename;
+            $imagePath = 'uploads/' . $filename;
+            $imageTemporaryPath = $upload['tmp_name'];
         }
-        $filename = bin2hex(random_bytes(16)) . '.' . $allowedTypes[$mimeType];
-        $destination = $uploadDirectory . DIRECTORY_SEPARATOR . $filename;
-        $imagePath = 'uploads/' . $filename;
     }
 
     $prefixes = [
@@ -158,7 +165,7 @@ if ($method === 'POST') {
         $updateCounter->execute(['category' => $category]);
 
         if ($destination !== null) {
-            if (!move_uploaded_file($_FILES['image']['tmp_name'], $destination)) {
+            if ($imageTemporaryPath === null || !move_uploaded_file($imageTemporaryPath, $destination)) {
                 throw new RuntimeException('Uploaded image could not be stored.');
             }
             $movedUpload = true;

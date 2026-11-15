@@ -15,7 +15,7 @@ The PDO connection in [`backend/config/db.php`](backend/config/db.php) defaults 
 
 All endpoints return JSON and use `http://localhost/rolim/backend/api/` as their base path. Admin and student accounts are separate roles in the same `users` table. Students can register through the frontend or `POST register.php`; registration always creates a student. The one-time `setup.html` page creates the first admin account through `POST setup.php`; the endpoint disables setup after an admin is created.
 
-`POST login.php` and `POST register.php` accept JSON and set a server-side PHP session in an `HttpOnly`, `SameSite=Lax` cookie scoped to the application root so both frontend pages and API requests share the session. Sign-in accepts either username or email plus password. Use the same origin for the frontend and API, serve the site over HTTPS on shared networks, and do not store credentials or session IDs in local storage. Browsers send the session cookie automatically for same-origin requests. First call `GET session.php`; it returns `{ "authenticated": true|false, "user": ..., "csrf_token": "..." }`. Include that token in the `X-CSRF-Token` header on every POST, including login, registration, admin setup, booking, equipment creation, return, and logout. The frontend API module handles the session cookie and CSRF header. Login and registration return safe user fields (`id`, `username`, `email`, `role`, `full_name`, `student_name`, `student_id`). Student passwords must be 8–72 bytes; the first admin password must be 12–72 bytes. Example student registration:
+`POST login.php` and `POST register.php` accept JSON and set a server-side PHP session in an `HttpOnly`, `SameSite=Lax` cookie scoped to the application root so both frontend pages and API requests share the session. Sign-in accepts either username or email plus password. The first administrator chooses a username, email, and password during setup; ROLIM does not seed default credentials. Use the same origin for the frontend and API, serve the site over HTTPS on shared networks, and do not store credentials or session IDs in local storage. Browsers send the session cookie automatically for same-origin requests. First call `GET session.php`; it returns `{ "authenticated": true|false, "user": ..., "csrf_token": "..." }`. Include that token in the `X-CSRF-Token` header on every POST, including login, registration, admin setup, booking, equipment creation, return, and logout. The frontend API module handles the session cookie and CSRF header. Login and registration return safe user fields (`id`, `username`, `email`, `role`, `full_name`, `student_name`, `student_id`). Student passwords must be 8–72 bytes; the first admin password must be 12–72 bytes. Example student registration:
 
 ```json
 {
@@ -37,6 +37,8 @@ Authentication endpoints and request formats:
 * `GET session.php` — no request body; returns the current session user or `authenticated: false`.
 * `POST logout.php` — no request body; clears the session.
 
+The frontend does not advertise a placeholder support email. Contact the lab administrator directly for help until a public support address is provided.
+
 For JSON requests, send `Content-Type: application/json`; for state-changing requests, also send `X-CSRF-Token` using the value from `session.php`. For example:
 
 ```json
@@ -56,32 +58,8 @@ The existing equipment and booking endpoints are:
 * **Ezekiel** — QR Code Generator (PNG/JPG Export) & Scanner (`feature/qr-system`)
 * **Gayleen** — Quality Assurance, LAN Testing & Documentation (`docs/qa-testing`)
 
-## QR module integration
+## QR labels and returns
 
-The QR generator and return scanner are standalone browser scripts in `frontend/js/`. The admin page should load the QRCode.js and html5-qrcode CDN scripts before these files, then provide a generator trigger and scanner container:
+The admin page loads the QRCode.js and html5-qrcode browser libraries and connects them to the modules in `frontend/js/`. Use **Generate / Download QR** for a manual label or **Generate QR** on an inventory card to prefill the equipment. Labels encode the equipment `qr_id` (for example, `SN0001`), not the internal database row ID; PNG and JPG downloads are supported. Category IDs include `OT` for equipment in the `Other` category.
 
-```html
-<button type="button" data-open-qr-generator>Generate QR label</button>
-<section>
-  <h2>Scan equipment return</h2>
-  <div id="qr-scanner"></div>
-</section>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-<script src="js/qr-generator.js"></script>
-<script src="js/qr-scanner.js"></script>
-<script>
-  const qrGenerator = ROLIMQRGenerator.init({ items: inventoryItems });
-  const qrScanner = ROLIMQRScanner.init({
-    endpoint: '../backend/api/return.php',
-    onReturned: function (result, qrId) {
-      // Refresh the existing inventory view here.
-    }
-  });
-</script>
-```
-
-`inventoryItems` should be the admin page's current item array, with each item containing an ID (`id` or `qr_id`), a name (`name` or `equipment_name`), and optionally a category (`category` or `category_name`). The generator also supports manually entering a name and ID; the QR payload is the equipment ID, such as `SN0001`, `MC0001`, or `AC0001`.
-
-The scanner sends a URL-encoded `qr_id` field to the return endpoint and expects a JSON response (for example, `{"success":true,"message":"Return recorded."}`). The endpoint should reject unknown IDs and update inventory stock only once per valid return. Camera access requires HTTPS or `localhost`; use HTTPS when scanning from another device on the lab network.
+Use **Scan Return QR** to start the camera. A scanned label posts its `qr_id` to `backend/api/return.php`, which returns one oldest active booking and updates available stock. Closing the scanner stops the camera. Camera access requires HTTPS or `localhost`; use HTTPS when scanning from another device on the lab network.
