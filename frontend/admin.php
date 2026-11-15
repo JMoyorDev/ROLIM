@@ -5,6 +5,7 @@ require_once dirname(__DIR__) . '/backend/bootstrap.php';
 
 $user = $_SESSION['user'] ?? null;
 $basePath = rolimBasePath();
+header('Cache-Control: no-store');
 if (!$user) {
     header('Location: ' . $basePath . '/frontend/login.html');
     exit;
