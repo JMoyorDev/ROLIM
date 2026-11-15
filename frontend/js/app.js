@@ -1,6 +1,6 @@
-import { addEquipment, bookEquipment, getEquipment } from "./api.js";
+import { addEquipment, bookEquipment, getEquipment, getSession } from "./api.js";
 
-const CATEGORIES = ["All equipment", "Sensors", "Microcontrollers", "Actuators", "Power"];
+const CATEGORIES = ["All equipment", "Sensors", "Microcontrollers", "Actuators", "Power", "Other"];
 const CATEGORY_COLORS = {
   Sensors: "bg-emerald-50 text-emerald-800",
   Microcontrollers: "bg-indigo-50 text-indigo-800",
@@ -22,6 +22,10 @@ function getId(item) {
   return item.qr_id ?? item.equipment_id ?? item.id ?? "";
 }
 
+function getEquipmentId(item) {
+  return item.id ?? item.equipment_id ?? "";
+}
+
 function getName(item) {
   return item.name ?? item.equipment_name ?? "Unnamed equipment";
 }
@@ -32,7 +36,7 @@ function getCategory(item) {
 }
 
 function getAvailable(item) {
-  const value = item.available_count ?? item.available ?? item.quantity ?? 0;
+  const value = item.available_qty ?? item.available_count ?? item.available ?? item.quantity ?? 0;
   const count = Number(value);
   return Number.isFinite(count) ? Math.max(0, count) : 0;
 }
@@ -101,7 +105,7 @@ function studentCard(item) {
     <p class="mt-2 min-h-10 text-sm leading-6 text-slate-600">${escapeHtml(getDescription(item))}</p>
     <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
       <span class="max-w-[55%] truncate text-xs text-slate-600">${escapeHtml(item.location || "Robotics lab")}</span>
-      <button type="button" data-book="${escapeHtml(id)}" ${available < 1 ? "disabled" : ""} class="rounded-md px-3.5 py-2.5 text-sm font-bold ${available > 0 ? "bg-forest text-white hover:bg-emerald-950" : "cursor-not-allowed bg-slate-100 text-slate-500"}">Book equipment <span class="ml-1 text-leaf">↗</span></button>
+      <button type="button" data-book="${escapeHtml(getEquipmentId(item))}" ${available < 1 ? "disabled" : ""} class="rounded-md px-3.5 py-2.5 text-sm font-bold ${available > 0 ? "bg-forest text-white hover:bg-emerald-950" : "cursor-not-allowed bg-slate-100 text-slate-500"}">Book equipment <span class="ml-1 text-leaf">↗</span></button>
       </div>
     </div>
   </article>`;
@@ -118,14 +122,25 @@ function renderStudent() {
   grid.innerHTML = visible.map(studentCard).join("");
   document.getElementById("student-empty").classList.toggle("hidden", visible.length !== 0);
   document.getElementById("student-item-count").textContent = equipment.length;
-  grid.onclick = (event) => {
+  grid.onclick = async (event) => {
     const button = event.target.closest("[data-book]");
     if (!button || button.disabled) return;
-    const item = equipment.find((candidate) => String(getId(candidate)) === button.dataset.book);
+    const item = equipment.find((candidate) => String(getEquipmentId(candidate)) === button.dataset.book);
     if (!item) return;
-    document.getElementById("booking-equipment-id").value = getId(item);
-    document.getElementById("booking-item-name").textContent = `${getName(item)} · ${getId(item)}`;
-    document.getElementById("booking-modal").showModal();
+    try {
+      const session = await getSession();
+      if (!session.authenticated || session.user.role !== "student") {
+        toast("Sign in with a student account to book equipment.", true);
+        window.location.assign("login.html");
+        return;
+      }
+      document.getElementById("booking-equipment-id").value = getEquipmentId(item);
+      document.getElementById("booking-item-name").textContent = `${getName(item)} · ${getId(item)}`;
+      document.getElementById("booking-user").textContent = `Booking as ${session.user.full_name || session.user.student_name}`;
+      document.getElementById("booking-modal").showModal();
+    } catch (error) {
+      toast(error.message, true);
+    }
   };
 }
 
@@ -213,9 +228,7 @@ async function handleBooking(event) {
   submit.disabled = true;
   try {
     await bookEquipment({
-      equipment_id: data.get("equipment_id"),
-      student_name: String(data.get("student_name") || "").trim(),
-      student_id: String(data.get("student_id") || "").trim()
+      equipment_id: data.get("equipment_id")
     });
     form.reset();
     document.getElementById("booking-modal").close();

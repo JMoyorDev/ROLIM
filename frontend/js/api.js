@@ -3,17 +3,35 @@ const BOOKING_ENDPOINT = "../backend/api/book.php";
 const LOGIN_ENDPOINT = "../backend/api/login.php";
 const SESSION_ENDPOINT = "../backend/api/session.php";
 const LOGOUT_ENDPOINT = "../backend/api/logout.php";
+const REGISTER_ENDPOINT = "../backend/api/register.php";
 const SETUP_ENDPOINT = "../backend/api/setup.php";
 
+let csrfToken = null;
+
 async function requestJson(url, options = {}) {
+  const method = (options.method || "GET").toUpperCase();
+  if (method !== "GET" && !csrfToken) {
+    await getSession();
+  }
+
+  const headers = {
+    Accept: "application/json",
+    ...options.headers
+  };
+  if (method !== "GET") {
+    if (!csrfToken) {
+      throw new Error("Could not establish a secure session. Reload the page and try again.");
+    }
+    headers["X-CSRF-Token"] = csrfToken;
+  }
+
   let response;
   try {
     response = await fetch(url, {
       ...options,
-      headers: {
-        Accept: "application/json",
-        ...options.headers
-      }
+      method,
+      credentials: "same-origin",
+      headers
     });
   } catch (error) {
     throw new Error(`Could not connect to the ROLIM API at ${url}. Check that Apache/backend is running.`);
@@ -41,6 +59,9 @@ async function requestJson(url, options = {}) {
   if (result && result.success === false) {
     throw new Error(result.message || result.error || "The API could not complete the request.");
   }
+  if (url === SESSION_ENDPOINT && result && typeof result.csrf_token === "string") {
+    csrfToken = result.csrf_token;
+  }
   return result;
 }
 
@@ -64,11 +85,11 @@ export async function addEquipment(formData) {
   });
 }
 
-export async function bookEquipment({ equipment_id, student_name, student_id }) {
+export async function bookEquipment({ equipment_id }) {
   return requestJson(BOOKING_ENDPOINT, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ equipment_id, student_name, student_id })
+    body: JSON.stringify({ equipment_id })
   });
 }
 
@@ -81,6 +102,14 @@ export async function login({ identifier, password }) {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ identifier, password })
+  });
+}
+
+export async function registerStudent({ email, password, student_name, student_id }) {
+  return requestJson(REGISTER_ENDPOINT, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password, student_name, student_id })
   });
 }
 

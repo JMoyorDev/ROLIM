@@ -9,13 +9,13 @@
 * **QR Return Scanner:** Built-in camera scanner for quick check-in and automatic stock updates.
 
 ## Backend API
-Import [`backend/database/rolim_schema.sql`](backend/database/rolim_schema.sql) into MySQL through phpMyAdmin or the MySQL CLI. The schema creates `rolim_db`, its tables (including `users`), QR counters, and four sample equipment records. For an existing installation created from the previous schema, run [`backend/database/migrations/20261115_authentication.sql`](backend/database/migrations/20261115_authentication.sql) once before using the authentication endpoints. Do not run that migration on a fresh database created from the updated schema.
+Import [`backend/database/rolim_schema.sql`](backend/database/rolim_schema.sql) into MySQL through phpMyAdmin or the MySQL CLI. The schema creates `rolim_db`, its tables (including `users`), QR counters, and four sample equipment records. For an existing installation created from the previous schema, run [`backend/database/migrations/20261115_authentication.sql`](backend/database/migrations/20261115_authentication.sql) followed by [`backend/database/migrations/20261115_admin_account_fields.sql`](backend/database/migrations/20261115_admin_account_fields.sql), each once. Do not run these migrations on a fresh database created from the updated schema.
 
 The PDO connection in [`backend/config/db.php`](backend/config/db.php) defaults to XAMPP's local MySQL (`root` with an empty password). Override it with the `ROLIM_DB_HOST`, `ROLIM_DB_NAME`, `ROLIM_DB_USER`, and `ROLIM_DB_PASSWORD` environment variables when needed. Apache/PHP must be able to write to `backend/uploads/` for photo uploads.
 
-All endpoints return JSON and use `http://localhost/rolim/backend/api/` as their base path. Admin and student accounts are separate roles in the same `users` table. Students create their own accounts through `POST register.php`; this endpoint always creates a student, so admin accounts must be provisioned by an administrator. To create the first admin, generate a hash with PHP CLI (`php -r "echo password_hash('replace-with-a-strong-password', PASSWORD_DEFAULT), PHP_EOL;"`) and insert it in MySQL with `INSERT INTO users (email, password_hash, role) VALUES ('admin@example.edu', '<generated-hash>', 'admin');`. Never store a plaintext password in the database.
+All endpoints return JSON and use `http://localhost/rolim/backend/api/` as their base path. Admin and student accounts are separate roles in the same `users` table. Students can register through the frontend or `POST register.php`; registration always creates a student. The one-time `setup.html` page creates the first admin account through `POST setup.php`; the endpoint disables setup after an admin is created.
 
-`POST login.php` and `POST register.php` accept JSON and set a server-side PHP session in an `HttpOnly`, `SameSite=Lax` cookie. Use the same origin for the frontend and API, serve the site over HTTPS on shared networks, and do not store credentials or session IDs in local storage. Browsers send the session cookie automatically for same-origin requests. First call `GET session.php`; it returns `{ "authenticated": true|false, "user": ..., "csrf_token": "..." }`. Include that token in the `X-CSRF-Token` header on every POST, including login, registration, booking, equipment creation, return, and logout. The token remains valid after login or registration. Login and registration return the safe user fields (`id`, `email`, `role`, `student_name`, `student_id`). Passwords must be 8–72 bytes. Example student registration:
+`POST login.php` and `POST register.php` accept JSON and set a server-side PHP session in an `HttpOnly`, `SameSite=Lax` cookie. Sign-in accepts either username or email plus password. Use the same origin for the frontend and API, serve the site over HTTPS on shared networks, and do not store credentials or session IDs in local storage. Browsers send the session cookie automatically for same-origin requests. First call `GET session.php`; it returns `{ "authenticated": true|false, "user": ..., "csrf_token": "..." }`. Include that token in the `X-CSRF-Token` header on every POST, including login, registration, admin setup, booking, equipment creation, return, and logout. The frontend API module handles the session cookie and CSRF header. Login and registration return safe user fields (`id`, `username`, `email`, `role`, `full_name`, `student_name`, `student_id`). Student passwords must be 8–72 bytes; the first admin password must be 12–72 bytes. Example student registration:
 
 ```json
 {
@@ -31,7 +31,9 @@ The role checks are enforced by the API: students can book equipment, while admi
 Authentication endpoints and request formats:
 
 * `POST register.php` — `email`, `password`, `student_name`, and `student_id`; creates a student account and signs it in.
-* `POST login.php` — `email` and `password`; signs in either role.
+* `GET setup.php` — returns whether initial admin setup is still available.
+* `POST setup.php` — `full_name`, `username`, `email`, and `password`; creates the first admin only.
+* `POST login.php` — `identifier` (username or email) and `password`; signs in either role.
 * `GET session.php` — no request body; returns the current session user or `authenticated: false`.
 * `POST logout.php` — no request body; clears the session.
 

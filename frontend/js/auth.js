@@ -1,4 +1,4 @@
-import { createInitialAdmin, getSession, getSetupStatus, login, logout } from "./api.js";
+import { createInitialAdmin, getSession, getSetupStatus, login, logout, registerStudent } from "./api.js";
 
 function showMessage(element, message, isError = false) {
   element.textContent = message;
@@ -19,6 +19,9 @@ async function initializeLogin() {
   const form = document.getElementById("login-form");
   const message = document.getElementById("login-message");
   const setupLink = document.getElementById("setup-link");
+  const registerForm = document.getElementById("register-form");
+  const registerToggle = document.getElementById("register-toggle");
+  const loginToggle = document.getElementById("login-toggle");
   const submit = form.querySelector('[type="submit"]');
 
   try {
@@ -50,6 +53,38 @@ async function initializeLogin() {
     } finally {
       submit.disabled = false;
       submit.textContent = "Sign in";
+    }
+  });
+
+  registerToggle.addEventListener("click", () => {
+    form.hidden = true;
+    registerForm.hidden = false;
+  });
+  loginToggle.addEventListener("click", () => {
+    registerForm.hidden = true;
+    form.hidden = false;
+  });
+  registerForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const registerSubmit = registerForm.querySelector('[type="submit"]');
+    hideMessage(document.getElementById("register-message"));
+    registerSubmit.disabled = true;
+    registerSubmit.textContent = "Creating account…";
+
+    try {
+      const result = await registerStudent({
+        email: registerForm.elements.email.value.trim(),
+        password: registerForm.elements.password.value,
+        student_name: registerForm.elements.student_name.value.trim(),
+        student_id: registerForm.elements.student_id.value.trim()
+      });
+      showMessage(document.getElementById("register-message"), result.message || "Account created.");
+      window.location.assign("index.html");
+    } catch (error) {
+      showMessage(document.getElementById("register-message"), error.message, true);
+    } finally {
+      registerSubmit.disabled = false;
+      registerSubmit.textContent = "Create student account";
     }
   });
 }
