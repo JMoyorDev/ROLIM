@@ -177,23 +177,20 @@ async function initializeStudentSession() {
       window.location.replace("admin.html");
       return;
     }
-    if (session.authenticated) {
-      profileName.textContent = session.user.full_name || session.user.student_name;
-      profileDetails.textContent = [session.user.department, session.user.student_id]
-        .filter(Boolean)
-        .join(" · ");
-      loginLink.hidden = true;
-      logoutButton.hidden = false;
-    } else {
-      profileName.textContent = "Student profile";
-      profileDetails.textContent = "Sign in to book equipment.";
-      loginLink.hidden = false;
-      logoutButton.hidden = true;
+    if (!session.authenticated) {
+      window.location.replace("login.html");
+      return;
     }
+    profileName.textContent = session.user.full_name || session.user.student_name;
+    profileDetails.textContent = [session.user.department, session.user.student_id]
+      .filter(Boolean)
+      .join(" · ");
+    loginLink.hidden = true;
+    logoutButton.hidden = false;
+    document.body.classList.remove("invisible");
   } catch (error) {
     console.error("Could not verify the ROLIM student session.", error);
-    profileDetails.textContent = "Profile unavailable.";
-    loginLink.hidden = false;
+    window.location.replace("login.html");
   }
 
   logoutButton.addEventListener("click", async () => {
