@@ -28,8 +28,7 @@ async function initializeLogin() {
     const session = await getSession();
     const setup = await getSetupStatus();
     if (session.authenticated) {
-      window.location.replace(dashboardFor(session.user.role));
-      return;
+      showMessage(message, `You are already signed in as a ${session.user.role}. Sign in below to switch accounts.`);
     }
     setupLink.hidden = !setup.setup_available;
   } catch (error) {
