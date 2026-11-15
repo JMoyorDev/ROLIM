@@ -6,13 +6,16 @@ USE rolim_db;
 
 CREATE TABLE IF NOT EXISTS users (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    username VARCHAR(50) DEFAULT NULL,
     email VARCHAR(254) NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
     role ENUM('admin', 'student') NOT NULL,
+    full_name VARCHAR(120) DEFAULT NULL,
     student_name VARCHAR(120) DEFAULT NULL,
     student_id VARCHAR(64) DEFAULT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
+    UNIQUE KEY uq_users_username (username),
     UNIQUE KEY uq_users_email (email),
     UNIQUE KEY uq_users_student_id (student_id),
     KEY idx_users_role (role)

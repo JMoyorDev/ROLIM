@@ -33,6 +33,8 @@
     }
 
     const endpoint = options.endpoint || '../backend/api/return.php';
+    const sessionEndpoint = options.sessionEndpoint ||
+      new URL('session.php', new URL(endpoint, window.location.href)).toString();
     container.innerHTML =
       '<div class="rolim-scanner-controls">' +
         '<button type="button" class="rolim-scanner-toggle">Start camera</button>' +
@@ -65,9 +67,33 @@
 
       return stopCamera()
         .then(function () {
+          return fetch(sessionEndpoint, {
+            credentials: 'same-origin',
+            headers: { Accept: 'application/json' }
+          });
+        })
+        .then(function (response) {
+          return response.json().then(function (session) {
+            if (!response.ok) {
+              throw new Error(session.error || 'Could not verify the current session.');
+            }
+            if (!session.authenticated || !session.user || session.user.role !== 'admin') {
+              throw new Error('Sign in with an administrator account to record returns.');
+            }
+            if (typeof session.csrf_token !== 'string') {
+              throw new Error('The session did not provide a CSRF token.');
+            }
+            return session.csrf_token;
+          });
+        })
+        .then(function (csrfToken) {
           return fetch(endpoint, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+            credentials: 'same-origin',
+            headers: {
+              'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+              'X-CSRF-Token': csrfToken
+            },
             body: new URLSearchParams({ qr_id: qrId }).toString()
           });
         })
@@ -80,7 +106,7 @@
               throw new Error('Return API did not return valid JSON.');
             }
             if (!response.ok || result.success === false) {
-              throw new Error(result.message || 'Return request failed (HTTP ' + response.status + ').');
+              throw new Error(result.message || result.error || 'Return request failed (HTTP ' + response.status + ').');
             }
             status.textContent = result.message || 'Return recorded for ' + qrId + '.';
             if (typeof options.onReturned === 'function') {

@@ -50,9 +50,9 @@
       </a>
       <div class="mx-auto w-full max-w-md py-10 lg:py-0">
         <a class="text-sm font-semibold text-slate-600 transition hover:text-forest" href="index.html">← Back to equipment library</a>
-        <p class="mt-10 font-mono text-xs font-medium tracking-[.14em] text-forest">LAB MANAGER ACCESS</p>
+        <p class="mt-10 font-mono text-xs font-medium tracking-[.14em] text-forest">ROLIM ACCOUNT ACCESS</p>
         <h2 class="mt-3 font-display text-3xl font-extrabold tracking-[-.04em] sm:text-4xl">Welcome back.</h2>
-        <p class="mt-3 text-sm leading-6 text-slate-600">Sign in to manage your lab inventory.</p>
+        <p class="mt-3 text-sm leading-6 text-slate-600">Sign in to manage inventory or book equipment with your student account.</p>
         <form id="login-form" class="mt-8">
           <label class="block text-sm font-semibold" for="login-identifier">Username or email</label>
           <input id="login-identifier" name="identifier" type="text" required autocomplete="username" maxlength="254" class="mt-2 h-12 w-full rounded-md border border-slate-300 bg-white px-3.5 text-sm outline-none transition placeholder:text-slate-400 focus:border-forest focus:ring-2 focus:ring-forest/10" placeholder="Enter your username or email">
@@ -60,6 +60,17 @@
           <input id="login-password" name="password" type="password" required autocomplete="current-password" class="mt-2 h-12 w-full rounded-md border border-slate-300 bg-white px-3.5 text-sm outline-none transition placeholder:text-slate-400 focus:border-forest focus:ring-2 focus:ring-forest/10" placeholder="Enter your password">
           <button type="submit" class="mt-7 flex h-12 w-full items-center justify-center gap-3 rounded-md bg-forest px-4 text-sm font-bold text-white transition hover:bg-emerald-950 disabled:cursor-wait disabled:opacity-70">Sign in <span class="text-leaf">↗</span></button>
           <p id="login-message" class="mt-4 rounded-md px-3 py-3 text-sm" role="status" aria-live="polite" hidden></p>
+          <button id="register-toggle" type="button" class="mt-5 text-sm font-bold text-forest underline underline-offset-4">Create a student account</button>
+        </form>
+        <form id="register-form" class="mt-8 space-y-4" hidden>
+          <h3 class="font-display text-xl font-bold">Student account</h3>
+          <label class="block text-sm font-semibold">Full name<input name="student_name" required maxlength="120" autocomplete="name" class="mt-2 h-12 w-full rounded-md border border-slate-300 bg-white px-3.5 text-sm font-normal outline-none focus:border-forest" placeholder="Your full name"></label>
+          <label class="block text-sm font-semibold">Student ID<input name="student_id" required maxlength="64" class="mt-2 h-12 w-full rounded-md border border-slate-300 bg-white px-3.5 text-sm font-normal outline-none focus:border-forest" placeholder="Your student ID"></label>
+          <label class="block text-sm font-semibold">Email<input name="email" type="email" required maxlength="254" autocomplete="email" class="mt-2 h-12 w-full rounded-md border border-slate-300 bg-white px-3.5 text-sm font-normal outline-none focus:border-forest" placeholder="you@example.edu"></label>
+          <label class="block text-sm font-semibold">Password <span class="font-normal text-slate-500">(at least 8 characters)</span><input name="password" type="password" required minlength="8" maxlength="72" autocomplete="new-password" class="mt-2 h-12 w-full rounded-md border border-slate-300 bg-white px-3.5 text-sm font-normal outline-none focus:border-forest" placeholder="Create a password"></label>
+          <button type="submit" class="flex h-12 w-full items-center justify-center rounded-md bg-forest px-4 text-sm font-bold text-white transition hover:bg-emerald-950 disabled:cursor-wait disabled:opacity-70">Create student account</button>
+          <p id="register-message" class="rounded-md px-3 py-3 text-sm" role="status" aria-live="polite" hidden></p>
+          <button id="login-toggle" type="button" class="w-fit text-sm font-bold text-forest underline underline-offset-4">Already registered? Sign in</button>
         </form>
         <p id="setup-link" class="mt-6 border-t border-slate-200 pt-5 text-sm leading-6 text-slate-600" hidden>First time setting up ROLIM? <a class="font-bold text-forest underline underline-offset-4" href="setup.html">Create the first administrator account</a>.</p>
         <div class="mt-6 flex items-start gap-3 rounded-md bg-[#edf2eb] p-3.5 text-xs leading-5 text-slate-600">

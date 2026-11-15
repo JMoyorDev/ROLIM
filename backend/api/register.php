@@ -59,8 +59,10 @@ try {
 session_regenerate_id(true);
 $_SESSION['user'] = [
     'id' => $userId,
+    'username' => null,
     'email' => $email,
     'role' => 'student',
+    'full_name' => $studentName,
     'student_name' => $studentName,
     'student_id' => $studentId,
 ];

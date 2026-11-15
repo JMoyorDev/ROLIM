@@ -40,7 +40,7 @@
       </a>
       <nav class="flex items-center gap-3 text-xs font-semibold sm:gap-8 sm:text-sm" aria-label="Main navigation">
         <a class="border-b-2 border-forest py-[22px] text-ink sm:py-[27px]" href="index.html" aria-current="page">Equipment</a>
-        <a class="text-slate-600 transition hover:text-forest" href="login.html">Lab manager sign in <span class="text-orange-600">↗</span></a>
+        <a class="text-slate-600 transition hover:text-forest" href="login.html">Sign in / student account <span class="text-orange-600">↗</span></a>
       </nav>
       <a href="#equipment" class="hidden rounded-md bg-forest px-4 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-950 sm:inline-flex">Browse equipment <span class="ml-3 text-leaf">↓</span></a>
     </div>
@@ -108,8 +108,7 @@
       <h2 class="mt-2 font-display text-2xl font-extrabold tracking-tight">Book equipment</h2>
       <p id="booking-item-name" class="mt-2 text-xs text-slate-500"></p>
       <input id="booking-equipment-id" name="equipment_id" type="hidden">
-      <label class="mt-5 block text-sm font-semibold">Student name<input name="student_name" required maxlength="100" autocomplete="name" class="mt-2 block h-11 w-full rounded-md border border-slate-300 bg-white px-3 text-sm font-normal outline-none focus:border-forest" placeholder="e.g. Alex Morgan"></label>
-      <label class="mt-4 block text-sm font-semibold">Student ID<input name="student_id" required maxlength="50" class="mt-2 block h-11 w-full rounded-md border border-slate-300 bg-white px-3 text-sm font-normal outline-none focus:border-forest" placeholder="e.g. 20240123"></label>
+      <p id="booking-user" class="mt-5 text-sm text-slate-600"></p>
       <div class="mt-6 flex flex-wrap gap-2"><button class="rounded-md bg-forest px-4 py-3 text-sm font-bold text-white hover:bg-emerald-950" type="submit">Submit booking <span class="ml-2 text-leaf">↗</span></button><button class="rounded-md px-4 py-3 text-sm font-semibold text-slate-600 hover:bg-slate-100" type="button" data-close-dialog>Cancel</button></div>
       <p class="mt-4 text-xs leading-5 text-slate-500">Your request is sent to the lab team for confirmation.</p>
     </form>
