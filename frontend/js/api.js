@@ -7,10 +7,11 @@ const REGISTER_ENDPOINT = "../backend/api/register.php";
 const SETUP_ENDPOINT = "../backend/api/setup.php";
 
 let csrfToken = null;
+let sessionRequest = null;
 
 async function requestJson(url, options = {}) {
   const method = (options.method || "GET").toUpperCase();
-  if (method !== "GET" && !csrfToken) {
+  if (url !== SESSION_ENDPOINT && !csrfToken) {
     await getSession();
   }
 
@@ -94,7 +95,12 @@ export async function bookEquipment({ equipment_id }) {
 }
 
 export async function getSession() {
-  return requestJson(SESSION_ENDPOINT);
+  if (!sessionRequest) {
+    sessionRequest = requestJson(SESSION_ENDPOINT).finally(() => {
+      sessionRequest = null;
+    });
+  }
+  return sessionRequest;
 }
 
 export async function login({ identifier, password }) {

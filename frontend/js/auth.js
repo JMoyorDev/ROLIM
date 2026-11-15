@@ -25,7 +25,8 @@ async function initializeLogin() {
   const submit = form.querySelector('[type="submit"]');
 
   try {
-    const [session, setup] = await Promise.all([getSession(), getSetupStatus()]);
+    const session = await getSession();
+    const setup = await getSetupStatus();
     if (session.authenticated) {
       window.location.replace(dashboardFor(session.user.role));
       return;
