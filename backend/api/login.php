@@ -23,7 +23,7 @@ if ($identifier === '' || strlen($identifier) > 254 || $password === '') {
 }
 
 $statement = $pdo->prepare(
-    'SELECT id, username, email, password_hash, role, full_name, student_name, student_id
+    'SELECT id, username, email, password_hash, role, full_name, student_name, student_id, department
      FROM users
      WHERE email = :email_identifier OR username = :username_identifier
      LIMIT 1'
@@ -46,6 +46,7 @@ $_SESSION['user'] = [
     'full_name' => $account['full_name'] ?? $account['student_name'],
     'student_name' => $account['student_name'],
     'student_id' => $account['student_id'],
+    'department' => $account['department'],
 ];
 
 json_response([

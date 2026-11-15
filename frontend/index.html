@@ -40,9 +40,19 @@
       </a>
       <nav class="flex items-center gap-3 text-xs font-semibold sm:gap-8 sm:text-sm" aria-label="Main navigation">
         <a class="border-b-2 border-forest py-[22px] text-ink sm:py-[27px]" href="index.html" aria-current="page">Equipment</a>
-        <a class="text-slate-600 transition hover:text-forest" href="login.html">Sign in / student account <span class="text-orange-600">↗</span></a>
       </nav>
-      <a href="#equipment" class="hidden rounded-md bg-forest px-4 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-950 sm:inline-flex">Browse equipment <span class="ml-3 text-leaf">↓</span></a>
+      <details id="student-profile" class="relative">
+        <summary class="flex cursor-pointer list-none items-center gap-2 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-ink">
+          <span class="grid h-7 w-7 place-items-center rounded-full bg-[#e2ede3] text-forest">S</span>
+          <span id="student-profile-name" class="max-w-36 truncate">Student profile</span>
+          <span aria-hidden="true" class="text-xs text-slate-500">⌄</span>
+        </summary>
+        <div class="absolute right-0 z-40 mt-2 w-64 rounded-md border border-slate-200 bg-white p-4 shadow-lg">
+          <p id="student-profile-details" class="mb-3 text-xs text-slate-600">Loading profile…</p>
+          <a id="student-login-link" href="login.html" class="text-sm font-bold text-forest underline underline-offset-4">Sign in or create student account</a>
+          <button id="student-logout-button" type="button" hidden class="rounded-md border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 hover:border-forest hover:text-forest">Sign out</button>
+        </div>
+      </details>
     </div>
   </header>
 
@@ -113,5 +123,6 @@
     </form>
   </dialog>
   <div id="toast-region" class="fixed bottom-5 right-5 z-50 grid max-w-sm gap-2" aria-live="polite" aria-atomic="true"></div>
+  <script type="module" src="js/auth.js"></script>
 </body>
 </html>

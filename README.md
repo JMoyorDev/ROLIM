@@ -4,25 +4,28 @@
 
 ## Key Features
 * **Admin Panel:** Track available equipment counts by category (`Sensors`, `Microcontrollers`, `Actuators`, `Power`), filter inventory, and upload new hardware with photos.
-* **Smart QR Code Generator:** Automatically assigns category-prefixed IDs (e.g., `SN0001` for Sensors, `MC0001` for Microcontrollers) and exports downloadable `.png` and `.jpg` QR labels.
+* **Smart QR Code Generator:** Assigns a distinct category-prefixed QR ID to each physical item and exports downloadable `.png` and `.jpg` QR labels.
 * **Student Booking Portal:** Allows students to browse lab hardware, check live availability status, and book equipment online.
 * **QR Return Scanner:** Built-in camera scanner for quick check-in and automatic stock updates.
+* **Booking Tracker:** Shows administrators borrower identity, department, individual item, and booking status.
 
 ## Backend API
-Import [`backend/database/rolim_schema.sql`](backend/database/rolim_schema.sql) into MySQL through phpMyAdmin or the MySQL CLI. The schema creates `rolim_db`, its tables (including `users`), QR counters, and four sample equipment records. For an existing installation created from the previous schema, run [`backend/database/migrations/20261115_authentication.sql`](backend/database/migrations/20261115_authentication.sql) followed by [`backend/database/migrations/20261115_admin_account_fields.sql`](backend/database/migrations/20261115_admin_account_fields.sql), each once. Do not run these migrations on a fresh database created from the updated schema.
+This version tracks stock as equipment models plus individually QR-labeled physical units. For an existing installation, also run [`backend/database/migrations/20261115_item_tracking_and_departments.sql`](backend/database/migrations/20261115_item_tracking_and_departments.sql) once after the authentication and admin-account migrations. It adds student department fields and unique QR records for existing physical units.
+Import [`backend/database/rolim_schema.sql`](backend/database/rolim_schema.sql) into MySQL through phpMyAdmin or the MySQL CLI. The schema creates `rolim_db`, its tables (including `users` and per-item `equipment_units`), QR counters, and four sample equipment records. For an existing installation created from the previous schema, run [`backend/database/migrations/20261115_authentication.sql`](backend/database/migrations/20261115_authentication.sql), [`backend/database/migrations/20261115_admin_account_fields.sql`](backend/database/migrations/20261115_admin_account_fields.sql), and [`backend/database/migrations/20261115_item_tracking_and_departments.sql`](backend/database/migrations/20261115_item_tracking_and_departments.sql) in that order, each once. Do not run these migrations on a fresh database created from the updated schema.
 
 The PDO connection in [`backend/config/db.php`](backend/config/db.php) defaults to XAMPP's local MySQL (`root` with an empty password). Override it with the `ROLIM_DB_HOST`, `ROLIM_DB_NAME`, `ROLIM_DB_USER`, and `ROLIM_DB_PASSWORD` environment variables when needed. Apache/PHP must be able to write to `backend/uploads/` for photo uploads.
 
 All endpoints return JSON and use `http://localhost/rolim/backend/api/` as their base path. Admin and student accounts are separate roles in the same `users` table. Students can register through the frontend or `POST register.php`; registration always creates a student. The one-time `setup.html` page creates the first admin account through `POST setup.php`; the endpoint disables setup after an admin is created.
 
-`POST login.php` and `POST register.php` accept JSON and set a server-side PHP session in an `HttpOnly`, `SameSite=Lax` cookie scoped to the application root so both frontend pages and API requests share the session. Sign-in accepts either username or email plus password. The first administrator chooses a username, email, and password during setup; ROLIM does not seed default credentials. Use the same origin for the frontend and API, serve the site over HTTPS on shared networks, and do not store credentials or session IDs in local storage. Browsers send the session cookie automatically for same-origin requests. First call `GET session.php`; it returns `{ "authenticated": true|false, "user": ..., "csrf_token": "..." }`. Include that token in the `X-CSRF-Token` header on every POST, including login, registration, admin setup, booking, equipment creation, return, and logout. The frontend API module handles the session cookie and CSRF header. Login and registration return safe user fields (`id`, `username`, `email`, `role`, `full_name`, `student_name`, `student_id`). Student passwords must be 8–72 bytes; the first admin password must be 12–72 bytes. Example student registration:
+`POST login.php` and `POST register.php` accept JSON and set a server-side PHP session in an `HttpOnly`, `SameSite=Lax` cookie scoped to the application root so both frontend pages and API requests share the session. Sign-in accepts either username or email plus password. The first administrator chooses a username, email, and password during setup; ROLIM does not seed default credentials. Use the same origin for the frontend and API, serve the site over HTTPS on shared networks, and do not store credentials or session IDs in local storage. Browsers send the session cookie automatically for same-origin requests. First call `GET session.php`; it returns `{ "authenticated": true|false, "user": ..., "csrf_token": "..." }`. Include that token in the `X-CSRF-Token` header on every POST, including login, registration, admin setup, booking, equipment creation, return, and logout. The frontend API module handles the session cookie and CSRF header. Login and registration return safe user fields (`id`, `username`, `email`, `role`, `full_name`, `student_name`, `student_id`, `department`). Student passwords must be 8–72 bytes; the first admin password must be 12–72 bytes. Example student registration:
 
 ```json
 {
   "email": "student@example.edu",
   "password": "a-strong-password",
   "student_name": "Alex Student",
-  "student_id": "S123456"
+  "student_id": "S123456",
+  "department": "Mechatronics"
 }
 ```
 
@@ -30,7 +33,7 @@ The role checks are enforced by the API: students can book equipment, while admi
 
 Authentication endpoints and request formats:
 
-* `POST register.php` — `email`, `password`, `student_name`, and `student_id`; creates a student account and signs it in.
+* `POST register.php` — `email`, `password`, `student_name`, `student_id`, and `department`; creates a student account and signs it in.
 * `GET setup.php` — returns whether initial admin setup is still available.
 * `POST setup.php` — `full_name`, `username`, `email`, and `password`; creates the first admin only.
 * `POST login.php` — `identifier` (username or email) and `password`; signs in either role.
@@ -47,10 +50,12 @@ For JSON requests, send `Content-Type: application/json`; for state-changing req
 
 The existing equipment and booking endpoints are:
 
-* `GET equipment.php?category=Sensors&search=ultrasonic` returns a filtered `equipment` list and `category_counts` containing available-unit totals for every category.
-* `POST equipment.php` accepts `name`, `category`, and positive integer `total_qty` as form fields or JSON. An optional multipart file field named `image` accepts JPEG, PNG, or WebP up to 5 MB. New equipment starts fully available; QR IDs are allocated sequentially per category.
-* `POST book.php` requires a student session and accepts `equipment_id`; the student's name and ID are taken from the signed-in account. A successful booking reduces available stock by one.
-* `POST return.php` requires an admin session and accepts exactly one of `qr_id` (to return the oldest active booking for that equipment) or `booking_id`. A successful return marks the booking returned and increases available stock by one.
+* `GET equipment.php?category=Sensors&search=ultrasonic` returns equipment models with their individual units and unique QR IDs, plus available-unit totals by category.
+* `POST equipment.php` accepts `name`, `category`, and positive integer `total_qty` (maximum 99,999) as form fields or JSON. An optional multipart file field named `image` accepts JPEG, PNG, or WebP up to 5 MB. Each physical unit in new equipment receives its own QR ID.
+* `POST book.php` requires a student session and accepts `equipment_id`; the student's name, ID, and department are taken from the signed-in account. A successful booking reduces available stock by one.
+* `POST return.php` requires an admin session and accepts exactly one of `qr_id` (to return the active booking for that individual item) or `booking_id`. A successful return marks the booking returned and increases available stock by one.
+
+Current API behavior: `equipment.php` returns per-item QR records in each equipment model's `units` array; `book.php` assigns one physical unit per request; `bookings.php` (admin-only) returns student name, student ID, department, equipment, QR ID, and booking status. `return.php` checks the unique unit QR and restores that unit and its category stock. Student registration requires `department` in addition to the name and student ID. Equipment quantity is limited to 99,999 per model.
 
 ## Team & Roles
 * **John** — Project Lead, Backend API & MySQL Database (`feature/backend-db`)
@@ -62,4 +67,6 @@ The existing equipment and booking endpoints are:
 
 The admin page loads the QRCode.js and html5-qrcode browser libraries and connects them to the modules in `frontend/js/`. Use **Generate / Download QR** for a manual label or **Generate QR** on an inventory card to prefill the equipment. Labels encode the equipment `qr_id` (for example, `SN0001`), not the internal database row ID; PNG and JPG downloads are supported. Category IDs include `OT` for equipment in the `Other` category.
 
-Use **Scan Return QR** to start the camera. A scanned label posts its `qr_id` to `backend/api/return.php`, which returns one oldest active booking and updates available stock. Closing the scanner stops the camera. Camera access requires HTTPS or `localhost`; use HTTPS when scanning from another device on the lab network.
+The admin page loads the QRCode.js and html5-qrcode browser libraries and connects them to the modules in `frontend/js/`. The QR generator presents each physical unit with its unique QR ID. Use **Generate / Download QR** for a manual label or **Generate item QR** on an inventory card to prefill an item. PNG and JPG downloads are supported.
+
+Use **Scan Return QR** to start the camera. A scanned label posts its unique `qr_id` to `backend/api/return.php`, which returns that specific item and updates available stock. Closing the scanner stops the camera. Camera access requires HTTPS or `localhost`; use HTTPS when scanning from another device on the lab network.

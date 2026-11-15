@@ -29,8 +29,8 @@
         <span>ROLIM<span class="mt-0.5 block font-mono text-[10px] font-normal tracking-[.14em] text-slate-500">ROBOTICS LAB</span></span>
       </a>
       <nav class="flex items-center gap-3 text-xs font-semibold sm:gap-8 sm:text-sm" aria-label="Main navigation">
-        <a class="border-b-2 border-forest py-[22px] text-ink sm:py-[27px]" href="admin.html" aria-current="page">Inventory</a>
-        <a class="text-slate-600 transition hover:text-forest" href="index.html">Student Portal <span class="text-orange-600">↗</span></a>
+        <a class="border-b-2 border-forest py-[22px] text-ink sm:py-[27px]" href="#inventory-heading" aria-current="page">Inventory</a>
+        <a class="text-slate-600 transition hover:text-forest" href="#booking-tracker">Booking tracker</a>
       </nav>
       <div class="flex items-center gap-2 text-xs font-semibold"><span class="grid h-7 w-7 place-items-center rounded-full bg-[#e2ede3] text-forest">R</span><span id="authenticated-user" class="hidden sm:inline">Lab manager</span><button id="logout-button" type="button" class="rounded-md border border-slate-300 px-3 py-2 text-slate-700 transition hover:border-forest hover:text-forest">Sign out</button></div>
     </div>
@@ -69,12 +69,29 @@
 
     <section class="mt-10 grid gap-4 rounded-lg border border-[#dfe6dc] bg-[#edf2eb] p-5 sm:grid-cols-[48px_1fr_auto] sm:items-center sm:p-6">
       <span class="grid h-11 w-11 place-items-center rounded-md bg-forest text-2xl text-leaf" aria-hidden="true">▦</span>
-      <div><p class="font-mono text-xs font-medium tracking-[.12em] text-slate-600">QR WORKFLOW</p><h2 class="mt-1 font-display text-lg font-bold tracking-tight sm:text-xl">Scan it. Track it. Return it.</h2><p class="mt-1 text-sm leading-5 text-slate-600">Create printable equipment labels and scan returns to update stock.</p></div>
+      <div><p class="font-mono text-xs font-medium tracking-[.12em] text-slate-600">QR WORKFLOW</p><h2 class="mt-1 font-display text-lg font-bold tracking-tight sm:text-xl">Scan it. Track it. Return it.</h2><p class="mt-1 text-sm leading-5 text-slate-600">Every physical item has its own QR label for accurate checkouts and returns.</p></div>
       <div class="flex flex-col gap-2 sm:min-w-52"><button type="button" data-open-qr-generator data-qr-action="generate" class="rounded-md border border-forest/25 bg-white px-3 py-2.5 text-left text-sm font-bold text-forest hover:bg-[#f8faf7]">Generate / Download QR <span class="ml-2">↗</span></button><button type="button" data-qr-action="scan" class="rounded-md px-3 py-2 text-left text-sm font-semibold text-slate-700 hover:bg-white">Scan Return QR <span class="ml-2">⌗</span></button></div>
+    </section>
+
+    <section id="booking-tracker" class="mt-12 scroll-mt-24" aria-labelledby="booking-heading">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div><p class="font-mono text-xs font-medium tracking-[.12em] text-slate-600">STUDENT CHECKOUTS</p><h2 id="booking-heading" class="mt-2 font-display text-3xl font-extrabold tracking-[-.045em] sm:text-4xl">Booking tracker</h2></div>
+        <p class="text-sm text-slate-600">Borrower details and individual items · refreshes with inventory</p>
+      </div>
+      <div id="booking-status" class="py-3 text-sm text-slate-600" role="status" aria-live="polite"></div>
+      <div class="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+        <table class="min-w-[920px] w-full border-collapse text-left text-sm">
+          <thead class="bg-[#edf2eb] text-xs uppercase tracking-wide text-slate-600">
+            <tr><th class="px-4 py-3">Student</th><th class="px-4 py-3">ID / department</th><th class="px-4 py-3">Equipment</th><th class="px-4 py-3">Qty</th><th class="px-4 py-3">Item QR</th><th class="px-4 py-3">Status</th><th class="px-4 py-3">Booked / returned</th></tr>
+          </thead>
+          <tbody id="booking-rows" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+      <div id="booking-empty" class="hidden rounded-lg border border-dashed border-slate-300 py-10 text-center text-sm text-slate-600">No equipment bookings yet.</div>
     </section>
   </main>
 
-  <footer class="border-t border-ink/10 px-4 py-5 text-xs text-slate-600 sm:px-8 lg:px-12"><div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3"><span class="font-display font-extrabold tracking-tight text-ink">ROLIM <span class="font-mono text-[10px] font-normal tracking-widest text-slate-500">ROBOTICS LAB</span></span><span>Made for curious minds. © <span data-current-year></span> ROLIM Lab</span><a href="index.html" class="text-forest">View student portal ↗</a></div></footer>
+  <footer class="border-t border-ink/10 px-4 py-5 text-xs text-slate-600 sm:px-8 lg:px-12"><div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3"><span class="font-display font-extrabold tracking-tight text-ink">ROLIM <span class="font-mono text-[10px] font-normal tracking-widest text-slate-500">ROBOTICS LAB</span></span><span>Made for curious minds. © <span data-current-year></span> ROLIM Lab</span></div></footer>
 
   <dialog id="equipment-modal" class="m-auto w-[min(94vw,540px)] rounded-md border border-slate-200 bg-[#fbfcf9] p-0 text-ink shadow-2xl backdrop:bg-ink/50">
     <form id="equipment-form" class="relative p-6 sm:p-8" enctype="multipart/form-data">
@@ -91,13 +108,11 @@
     </form>
   </dialog>
 
-  <dialog id="qr-modal" class="m-auto w-[min(92vw,400px)] rounded-md border border-slate-200 bg-white p-0 text-ink shadow-2xl backdrop:bg-ink/50">
+  <dialog id="qr-scan-modal" class="m-auto w-[min(94vw,560px)] rounded-md border border-slate-200 bg-white p-0 text-ink shadow-2xl backdrop:bg-ink/50">
     <div class="relative p-6">
-      <button type="button" class="absolute right-4 top-3 grid h-8 w-8 place-items-center rounded-full border border-slate-200 text-lg text-slate-500" data-close-dialog aria-label="Close QR return scanner">×</button>
-      <p class="font-mono text-xs font-medium tracking-[.12em] text-slate-600">QR RETURN SCANNER</p><h2 id="qr-modal-title" class="mt-2 font-display text-xl font-extrabold">Scan equipment return</h2>
-      <p id="qr-modal-copy" class="mt-3 text-xs leading-6 text-slate-500"></p>
+      <button type="button" class="absolute right-4 top-3 grid h-8 w-8 place-items-center rounded-full border border-slate-200 text-lg text-slate-500" data-close-dialog aria-label="Close QR scanner">×</button>
+      <h2 class="mb-4 font-display text-xl font-extrabold">Scan an item return</h2>
       <div id="qr-scanner" class="mt-4"></div>
-      <button type="button" data-close-dialog class="mt-5 rounded-sm bg-forest px-4 py-3 text-xs font-bold text-white">Close</button>
     </div>
   </dialog>
   <div id="toast-region" class="fixed bottom-5 right-5 z-50 grid max-w-sm gap-2" aria-live="polite" aria-atomic="true"></div>

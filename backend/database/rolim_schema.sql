@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS users (
     full_name VARCHAR(120) DEFAULT NULL,
     student_name VARCHAR(120) DEFAULT NULL,
     student_id VARCHAR(64) DEFAULT NULL,
+    department VARCHAR(120) DEFAULT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
     UNIQUE KEY uq_users_username (username),
@@ -36,18 +37,40 @@ CREATE TABLE IF NOT EXISTS equipment (
     CONSTRAINT chk_equipment_quantities CHECK (available_qty <= total_qty)
 ) ENGINE=InnoDB;
 
+CREATE TABLE IF NOT EXISTS equipment_units (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    equipment_id INT UNSIGNED NOT NULL,
+    qr_id VARCHAR(32) NOT NULL,
+    status ENUM('Available', 'Booked') NOT NULL DEFAULT 'Available',
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_equipment_units_qr_id (qr_id),
+    KEY idx_equipment_units_stock (equipment_id, status, id),
+    CONSTRAINT fk_equipment_units_equipment
+        FOREIGN KEY (equipment_id) REFERENCES equipment (id)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
 CREATE TABLE IF NOT EXISTS bookings (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     equipment_id INT UNSIGNED NOT NULL,
+    equipment_unit_id INT UNSIGNED DEFAULT NULL,
     user_id INT UNSIGNED DEFAULT NULL,
     student_name VARCHAR(120) NOT NULL,
     student_id VARCHAR(64) NOT NULL,
+    department VARCHAR(120) DEFAULT NULL,
     status ENUM('Booked', 'Returned') NOT NULL DEFAULT 'Booked',
     booked_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     returned_at TIMESTAMP NULL DEFAULT NULL,
     PRIMARY KEY (id),
     KEY idx_bookings_equipment_status (equipment_id, status, booked_at),
+    KEY idx_bookings_equipment_unit (equipment_unit_id),
     KEY idx_bookings_user (user_id),
+    CONSTRAINT fk_bookings_equipment_unit
+        FOREIGN KEY (equipment_unit_id) REFERENCES equipment_units (id)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT,
     CONSTRAINT fk_bookings_equipment
         FOREIGN KEY (equipment_id) REFERENCES equipment (id)
         ON UPDATE CASCADE
@@ -78,3 +101,43 @@ VALUES
     ('MC0001', 'Arduino Uno', 'Microcontrollers', NULL, 5, 5),
     ('AC0001', 'Servo Motor', 'Actuators', NULL, 6, 6),
     ('PW0001', 'Rechargeable Battery Pack', 'Power', NULL, 4, 4);
+
+INSERT IGNORE INTO equipment_units (equipment_id, qr_id, status)
+SELECT id, 'SN0001', 'Available' FROM equipment WHERE qr_id = 'SN0001';
+INSERT IGNORE INTO equipment_units (equipment_id, qr_id, status)
+SELECT id, CONCAT('SN0001-U', LPAD(unit_number, 4, '0')), 'Available'
+FROM equipment
+CROSS JOIN (
+    SELECT 2 AS unit_number UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL
+    SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8
+) AS unit_numbers
+WHERE qr_id = 'SN0001';
+
+INSERT IGNORE INTO equipment_units (equipment_id, qr_id, status)
+SELECT id, 'MC0001', 'Available' FROM equipment WHERE qr_id = 'MC0001';
+INSERT IGNORE INTO equipment_units (equipment_id, qr_id, status)
+SELECT id, CONCAT('MC0001-U', LPAD(unit_number, 4, '0')), 'Available'
+FROM equipment
+CROSS JOIN (
+    SELECT 2 AS unit_number UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5
+) AS unit_numbers
+WHERE qr_id = 'MC0001';
+
+INSERT IGNORE INTO equipment_units (equipment_id, qr_id, status)
+SELECT id, 'AC0001', 'Available' FROM equipment WHERE qr_id = 'AC0001';
+INSERT IGNORE INTO equipment_units (equipment_id, qr_id, status)
+SELECT id, CONCAT('AC0001-U', LPAD(unit_number, 4, '0')), 'Available'
+FROM equipment
+CROSS JOIN (
+    SELECT 2 AS unit_number UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL
+    SELECT 5 UNION ALL SELECT 6
+) AS unit_numbers
+WHERE qr_id = 'AC0001';
+
+INSERT IGNORE INTO equipment_units (equipment_id, qr_id, status)
+SELECT id, 'PW0001', 'Available' FROM equipment WHERE qr_id = 'PW0001';
+INSERT IGNORE INTO equipment_units (equipment_id, qr_id, status)
+SELECT id, CONCAT('PW0001-U', LPAD(unit_number, 4, '0')), 'Available'
+FROM equipment
+CROSS JOIN (SELECT 2 AS unit_number UNION ALL SELECT 3 UNION ALL SELECT 4) AS unit_numbers
+WHERE qr_id = 'PW0001';

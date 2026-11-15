@@ -1,4 +1,4 @@
-import { addEquipment, bookEquipment, getEquipment, getSession } from "./api.js";
+import { addEquipment, bookEquipment, getBookings, getEquipment, getSession } from "./api.js";
 import "./qr-generator.js";
 import "./qr-scanner.js";
 
@@ -17,6 +17,7 @@ let adminFilter = "All equipment";
 let refreshTimer;
 let qrGenerator = null;
 let qrScanner = null;
+let qrItemsSignature = "";
 
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (character) => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -59,15 +60,11 @@ function getDescription(item) {
   return item.description ?? item.details ?? "Available to borrow from the robotics lab.";
 }
 
-function categoryCount(category) {
-  return equipment.filter((item) => category === "All equipment" || getCategory(item) === category).length;
-}
-
 function renderFilters(root, selected, onAttribute) {
   root.innerHTML = CATEGORIES.map((category) => `
     <button type="button" class="rounded-md px-3 py-2 text-sm font-semibold transition ${selected === category ? "border border-forest/10 bg-[#e8eee6] text-forest" : "text-slate-600 hover:bg-slate-100 hover:text-ink"}"
       data-filter="${escapeHtml(category)}" aria-pressed="${selected === category}">
-      ${escapeHtml(category)} <span class="ml-1 font-mono text-xs text-slate-500">${categoryCount(category)}</span>
+      ${escapeHtml(category)}
     </button>`).join("");
   root.onclick = (event) => {
     const button = event.target.closest("[data-filter]");
@@ -96,7 +93,6 @@ function imageMarkup(item, className = "h-full w-full object-cover") {
 function studentCard(item) {
   const available = getAvailable(item);
   const category = getCategory(item);
-  const id = getId(item);
   return `<article class="group overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-card">
     <div class="relative h-44 overflow-hidden bg-[#e7eee5] sm:h-48">
       ${imageMarkup(item)}
@@ -106,7 +102,7 @@ function studentCard(item) {
       </span>
     </div>
   <div class="p-4 sm:p-5">
-    <div class="flex items-start justify-between gap-3"><h3 class="font-display text-lg font-bold leading-6 text-ink">${escapeHtml(getName(item))}</h3><span class="shrink-0 pt-1 font-mono text-xs text-slate-500">${escapeHtml(id || "—")}</span></div>
+    <div class="flex items-start justify-between gap-3"><h3 class="font-display text-lg font-bold leading-6 text-ink">${escapeHtml(getName(item))}</h3></div>
     <p class="mt-2 min-h-10 text-sm leading-6 text-slate-600">${escapeHtml(getDescription(item))}</p>
     <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
       <span class="max-w-[55%] truncate text-xs text-slate-600">${escapeHtml(item.location || "Robotics lab")}</span>
@@ -166,20 +162,99 @@ function renderSummary() {
 function adminCard(item) {
   const category = getCategory(item);
   const available = getAvailable(item);
+  const firstUnit = Array.isArray(item.units) ? item.units[0] : null;
   return `<article class="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
     <div class="relative h-40 overflow-hidden bg-[#e7eee5] sm:h-44">${imageMarkup(item)}
       <span class="absolute left-3 top-3 rounded-md px-2.5 py-1.5 font-mono text-[11px] font-medium ${CATEGORY_COLORS[category] || "bg-slate-100 text-slate-700"}">${escapeHtml(category)}</span>
       <span class="absolute right-3 top-3 rounded-md bg-white/95 px-2.5 py-1.5 text-xs font-semibold text-slate-700">${available} available</span>
     </div>
     <div class="p-4 sm:p-5">
-      <div class="flex items-start justify-between gap-2"><h3 class="font-display text-lg font-bold leading-6">${escapeHtml(getName(item))}</h3><span class="shrink-0 rounded-md bg-[#f2f4ef] px-2 py-1 font-mono text-xs text-forest">${escapeHtml(getId(item) || "NO QR ID")}</span></div>
+      <div class="flex items-start justify-between gap-2"><h3 class="font-display text-lg font-bold leading-6">${escapeHtml(getName(item))}</h3><span class="shrink-0 rounded-md bg-[#f2f4ef] px-2 py-1 font-mono text-xs text-forest">${Array.isArray(item.units) ? item.units.length : 0} items</span></div>
       <p class="mt-2 text-sm leading-6 text-slate-600">${escapeHtml(getDescription(item))}</p>
       <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
-        <span class="truncate pr-2 text-xs text-slate-600">${escapeHtml(item.location || "Robotics lab")}</span>
-        <button type="button" data-qr-action="generate" data-qr-id="${escapeHtml(getId(item))}" class="shrink-0 rounded-md border border-forest/20 px-3 py-2.5 text-sm font-bold text-forest hover:bg-[#edf2eb]">Generate QR</button>
+        <span class="truncate pr-2 text-xs text-slate-600">${escapeHtml(item.location || `${Array.isArray(item.units) ? item.units.length : 0} individual items`)}</span>
+        ${firstUnit ? `<button type="button" data-qr-action="generate" data-qr-id="${escapeHtml(firstUnit.qr_id)}" class="shrink-0 rounded-md border border-forest/20 px-3 py-2.5 text-sm font-bold text-forest hover:bg-[#edf2eb]">Generate item QR</button>` : ""}
       </div>
     </div>
   </article>`;
+}
+
+function formatBookingDate(value) {
+  if (!value) return "—";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? String(value)
+    : date.toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+}
+
+function renderBookings(bookings) {
+  const rows = document.getElementById("booking-rows");
+  rows.innerHTML = bookings.map((booking) => `
+    <tr>
+      <td class="px-4 py-3 font-semibold text-ink">${escapeHtml(booking.student_name || "Unknown student")}</td>
+      <td class="px-4 py-3 text-slate-600"><span class="block font-mono text-xs">${escapeHtml(booking.student_id || "—")}</span><span class="block text-xs">${escapeHtml(booking.department || "Department not recorded")}</span></td>
+      <td class="px-4 py-3"><span class="block font-semibold">${escapeHtml(booking.equipment_name)}</span><span class="text-xs text-slate-600">${escapeHtml(booking.category)}</span></td>
+      <td class="px-4 py-3">1</td>
+      <td class="px-4 py-3 font-mono text-xs">${escapeHtml(booking.qr_id || "—")}</td>
+      <td class="px-4 py-3"><span class="rounded-full px-2.5 py-1 text-xs font-semibold ${booking.status === "Booked" ? "bg-amber-50 text-amber-800" : "bg-emerald-50 text-emerald-800"}">${escapeHtml(booking.status)}</span></td>
+      <td class="px-4 py-3 text-xs text-slate-600"><span class="block">${escapeHtml(formatBookingDate(booking.booked_at))}</span><span class="block">${booking.returned_at ? `Returned ${escapeHtml(formatBookingDate(booking.returned_at))}` : ""}</span></td>
+    </tr>`).join("");
+  document.getElementById("booking-empty").classList.toggle("hidden", bookings.length !== 0);
+}
+
+function syncQrGenerator() {
+  const items = equipment.flatMap((item) => (Array.isArray(item.units) ? item.units : []).map((unit) => ({
+    id: unit.qr_id,
+    name: getName(item),
+    category: getCategory(item)
+  })));
+  const signature = JSON.stringify(items);
+  if (qrGenerator && signature === qrItemsSignature) return;
+  if (!window.ROLIMQRGenerator) {
+    toast("The QR generator could not be loaded.", true);
+    return;
+  }
+  if (!qrGenerator) {
+    qrGenerator = window.ROLIMQRGenerator.init({ items });
+  } else {
+    qrGenerator.setItems(items);
+  }
+  qrItemsSignature = signature;
+}
+
+function openQrScanner() {
+  const modal = document.getElementById("qr-scan-modal");
+  if (!modal.open) modal.showModal();
+  if (qrScanner) return;
+  if (!window.ROLIMQRScanner) {
+    toast("The QR scanner could not be loaded.", true);
+    return;
+  }
+  try {
+    qrScanner = window.ROLIMQRScanner.init({
+      endpoint: "../backend/api/return.php",
+      onReturned: async () => {
+        await Promise.all([loadEquipment({ silent: true }), loadBookings()]);
+        toast("Item returned and inventory updated.");
+      }
+    });
+  } catch (error) {
+    toast(error.message, true);
+  }
+}
+
+async function loadBookings() {
+  const status = document.getElementById("booking-status");
+  try {
+    const bookings = await getBookings();
+    renderBookings(bookings);
+    status.textContent = `Showing ${bookings.length} booking${bookings.length === 1 ? "" : "s"}.`;
+    status.className = "py-3 text-sm text-slate-600";
+  } catch (error) {
+    console.error("Could not load student bookings.", error);
+    status.textContent = error.message;
+    status.className = "py-3 text-sm text-red-700";
+  }
 }
 
 function renderAdmin() {
@@ -216,9 +291,11 @@ async function loadEquipment({ silent = false } = {}) {
   if (!silent) setStatus(page, "Loading equipment…");
   try {
     equipment = await getEquipment();
-    if (qrGenerator) qrGenerator.setItems(equipment);
     if (page === "student") renderStudent();
-    else renderAdmin();
+    else {
+      renderAdmin();
+      syncQrGenerator();
+    }
     setStatus(page, `Showing live inventory · Updated ${new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`);
   } catch (error) {
     console.error("Could not load equipment from the ROLIM API.", error);
@@ -283,16 +360,6 @@ function wireCommonInteractions() {
       if (event.target === dialog) dialog.close();
     });
   });
-  const qrModal = document.getElementById("qr-modal");
-  if (qrModal) {
-    qrModal.addEventListener("close", () => {
-      if (qrScanner) {
-        qrScanner.stop().catch((error) => {
-          console.error("Could not stop the ROLIM QR scanner.", error);
-        });
-      }
-    });
-  }
   document.querySelectorAll("[data-current-year]").forEach((element) => {
     element.textContent = new Date().getFullYear();
   });
@@ -317,34 +384,22 @@ function startAdminPage() {
     if (button && qrGenerator) qrGenerator.open(button.dataset.qrId);
   });
   document.querySelectorAll('[data-qr-action="scan"]').forEach((button) => {
-    button.addEventListener("click", openQrModal);
+    button.addEventListener("click", openQrScanner);
   });
-  qrGenerator = window.ROLIMQRGenerator.init({ items: equipment });
+  document.getElementById("qr-scan-modal").addEventListener("close", () => {
+    if (qrScanner) {
+      qrScanner.stop().catch((error) => toast(`Could not stop camera: ${error.message}`, true));
+    }
+  });
   renderAdmin();
   loadEquipment();
+  loadBookings();
   refreshTimer = window.setInterval(() => {
-    if (!document.hidden) loadEquipment({ silent: true });
-  }, REFRESH_INTERVAL);
-}
-
-function openQrModal() {
-  const dialog = document.getElementById("qr-modal");
-  document.getElementById("qr-modal-title").textContent = "Scan equipment return";
-  document.getElementById("qr-modal-copy").textContent = "Scan an equipment QR label to record the oldest active booking as returned.";
-  dialog.showModal();
-  try {
-    if (!qrScanner) {
-      qrScanner = window.ROLIMQRScanner.init({
-        containerId: "qr-scanner",
-        endpoint: "../backend/api/return.php",
-        onReturned: () => loadEquipment({ silent: true })
-      });
+    if (!document.hidden) {
+      loadEquipment({ silent: true });
+      loadBookings();
     }
-    qrScanner.start();
-  } catch (error) {
-    console.error("Could not initialize the ROLIM QR scanner.", error);
-    document.getElementById("qr-modal-copy").textContent = `QR scanner unavailable: ${error.message}`;
-  }
+  }, REFRESH_INTERVAL);
 }
 
 wireCommonInteractions();

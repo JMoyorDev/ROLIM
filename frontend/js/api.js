@@ -1,5 +1,6 @@
 const EQUIPMENT_ENDPOINT = "../backend/api/equipment.php";
 const BOOKING_ENDPOINT = "../backend/api/book.php";
+const BOOKINGS_ENDPOINT = "../backend/api/bookings.php";
 const LOGIN_ENDPOINT = "../backend/api/login.php";
 const SESSION_ENDPOINT = "../backend/api/session.php";
 const LOGOUT_ENDPOINT = "../backend/api/logout.php";
@@ -94,6 +95,14 @@ export async function bookEquipment({ equipment_id }) {
   });
 }
 
+export async function getBookings() {
+  const result = await requestJson(BOOKINGS_ENDPOINT);
+  if (!result || !Array.isArray(result.bookings)) {
+    throw new Error("The bookings API response must contain a bookings array.");
+  }
+  return result.bookings;
+}
+
 export async function getSession() {
   if (!sessionRequest) {
     sessionRequest = requestJson(SESSION_ENDPOINT).finally(() => {
@@ -111,11 +120,11 @@ export async function login({ identifier, password }) {
   });
 }
 
-export async function registerStudent({ email, password, student_name, student_id }) {
+export async function registerStudent({ email, password, student_name, student_id, department }) {
   return requestJson(REGISTER_ENDPOINT, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email, password, student_name, student_id })
+    body: JSON.stringify({ email, password, student_name, student_id, department })
   });
 }
 

@@ -50,10 +50,23 @@ if ($method === 'GET') {
     $statement = $pdo->prepare($sql);
     $statement->execute($parameters);
     $equipment = $statement->fetchAll();
+    $unitStatement = $pdo->query(
+        'SELECT id, equipment_id, qr_id, status FROM equipment_units ORDER BY id'
+    );
+    $unitsByEquipment = [];
+    foreach ($unitStatement->fetchAll() as $unit) {
+        $equipmentId = (int) $unit['equipment_id'];
+        $unitsByEquipment[$equipmentId][] = [
+            'id' => (int) $unit['id'],
+            'qr_id' => $unit['qr_id'],
+            'status' => $unit['status'],
+        ];
+    }
     foreach ($equipment as &$item) {
         $item['id'] = (int) $item['id'];
         $item['total_qty'] = (int) $item['total_qty'];
         $item['available_qty'] = (int) $item['available_qty'];
+        $item['units'] = $unitsByEquipment[$item['id']] ?? [];
     }
     unset($item);
 
@@ -73,7 +86,7 @@ if ($method === 'POST') {
     $quantity = filter_var(
         $data['total_qty'] ?? null,
         FILTER_VALIDATE_INT,
-        ['options' => ['min_range' => 1, 'max_range' => 4294967295]]
+        ['options' => ['min_range' => 1, 'max_range' => 99999]]
     );
 
     if ($name === '' || strlen($name) > 150) {
@@ -83,7 +96,7 @@ if ($method === 'POST') {
         json_response(['error' => 'A valid equipment category is required.'], 400);
     }
     if ($quantity === false) {
-        json_response(['error' => 'total_qty must be a positive whole number.'], 400);
+        json_response(['error' => 'total_qty must be a positive whole number no greater than 99999.'], 400);
     }
 
     $imagePath = null;
@@ -160,9 +173,9 @@ if ($method === 'POST') {
 
         $qrId = $prefixes[$category] . str_pad((string) $nextNumber, 4, '0', STR_PAD_LEFT);
         $updateCounter = $pdo->prepare(
-            'UPDATE qr_counters SET next_number = next_number + 1 WHERE category = :category'
+            'UPDATE qr_counters SET next_number = next_number + :quantity WHERE category = :category'
         );
-        $updateCounter->execute(['category' => $category]);
+        $updateCounter->execute(['quantity' => $quantity, 'category' => $category]);
 
         if ($destination !== null) {
             if ($imageTemporaryPath === null || !move_uploaded_file($imageTemporaryPath, $destination)) {
@@ -184,6 +197,25 @@ if ($method === 'POST') {
             'available_qty' => $quantity,
         ]);
         $equipmentId = (int) $pdo->lastInsertId();
+        $insertUnit = $pdo->prepare(
+            'INSERT INTO equipment_units (equipment_id, qr_id, status)
+             VALUES (:equipment_id, :qr_id, \'Available\')'
+        );
+        $createdUnits = [];
+        for ($unitNumber = 1; $unitNumber <= $quantity; $unitNumber++) {
+            $unitQrId = $unitNumber === 1
+                ? $qrId
+                : $prefixes[$category] . str_pad((string) ((int) $nextNumber + $unitNumber - 1), 4, '0', STR_PAD_LEFT);
+            $insertUnit->execute([
+                'equipment_id' => $equipmentId,
+                'qr_id' => $unitQrId,
+            ]);
+            $createdUnits[] = [
+                'id' => (int) $pdo->lastInsertId(),
+                'qr_id' => $unitQrId,
+                'status' => 'Available',
+            ];
+        }
         $pdo->commit();
     } catch (Throwable $exception) {
         if ($pdo->inTransaction()) {
@@ -206,6 +238,7 @@ if ($method === 'POST') {
             'image_path' => $imagePath,
             'total_qty' => (int) $quantity,
             'available_qty' => (int) $quantity,
+            'units' => $createdUnits,
         ],
     ], 201);
 }

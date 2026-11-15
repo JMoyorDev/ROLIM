@@ -76,7 +76,8 @@ async function initializeLogin() {
         email: registerForm.elements.email.value.trim(),
         password: registerForm.elements.password.value,
         student_name: registerForm.elements.student_name.value.trim(),
-        student_id: registerForm.elements.student_id.value.trim()
+        student_id: registerForm.elements.student_id.value.trim(),
+        department: registerForm.elements.department.value.trim()
       });
       showMessage(document.getElementById("register-message"), result.message || "Account created.");
       window.location.assign("index.html");
@@ -163,6 +164,52 @@ async function initializeAdminSession() {
   });
 }
 
+async function initializeStudentSession() {
+  const profileName = document.getElementById("student-profile-name");
+  const profileDetails = document.getElementById("student-profile-details");
+  const loginLink = document.getElementById("student-login-link");
+  const logoutButton = document.getElementById("student-logout-button");
+  if (!profileName || !profileDetails || !loginLink || !logoutButton) return;
+
+  try {
+    const session = await getSession();
+    if (session.authenticated && session.user.role === "admin") {
+      window.location.replace("admin.html");
+      return;
+    }
+    if (session.authenticated) {
+      profileName.textContent = session.user.full_name || session.user.student_name;
+      profileDetails.textContent = [session.user.department, session.user.student_id]
+        .filter(Boolean)
+        .join(" · ");
+      loginLink.hidden = true;
+      logoutButton.hidden = false;
+    } else {
+      profileName.textContent = "Student profile";
+      profileDetails.textContent = "Sign in to book equipment.";
+      loginLink.hidden = false;
+      logoutButton.hidden = true;
+    }
+  } catch (error) {
+    console.error("Could not verify the ROLIM student session.", error);
+    profileDetails.textContent = "Profile unavailable.";
+    loginLink.hidden = false;
+  }
+
+  logoutButton.addEventListener("click", async () => {
+    logoutButton.disabled = true;
+    try {
+      await logout();
+      window.location.reload();
+    } catch (error) {
+      console.error("Could not sign out of ROLIM.", error);
+      logoutButton.disabled = false;
+      window.alert(error.message);
+    }
+  });
+}
+
 if (document.body.dataset.page === "login") initializeLogin();
 if (document.body.dataset.page === "setup") initializeSetup();
 if (document.body.dataset.page === "admin") initializeAdminSession();
+if (document.body.dataset.page === "student") initializeStudentSession();

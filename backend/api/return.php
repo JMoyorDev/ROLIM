@@ -19,6 +19,8 @@ if ($hasBookingId === $hasQrId) {
 
 $bookingId = null;
 $qrId = null;
+$unitId = null;
+$unitIsBooked = false;
 if ($hasBookingId) {
     $bookingId = filter_var(
         $data['booking_id'],
@@ -47,12 +49,23 @@ try {
             json_response(['error' => 'Booking not found.'], 404);
         }
     } else {
-        $findEquipment = $pdo->prepare('SELECT id FROM equipment WHERE qr_id = :qr_id');
+        $findEquipment = $pdo->prepare(
+            'SELECT id, equipment_id, status FROM equipment_units WHERE qr_id = :qr_id'
+        );
         $findEquipment->execute(['qr_id' => $qrId]);
-        $equipmentId = $findEquipment->fetchColumn();
-        if ($equipmentId === false) {
-            $pdo->rollBack();
-            json_response(['error' => 'Equipment not found.'], 404);
+        $unit = $findEquipment->fetch();
+        if ($unit) {
+            $unitId = (int) $unit['id'];
+            $unitIsBooked = $unit['status'] === 'Booked';
+            $equipmentId = (int) $unit['equipment_id'];
+        } else {
+            $findEquipment = $pdo->prepare('SELECT id FROM equipment WHERE qr_id = :qr_id');
+            $findEquipment->execute(['qr_id' => $qrId]);
+            $equipmentId = $findEquipment->fetchColumn();
+            if ($equipmentId === false) {
+                $pdo->rollBack();
+                json_response(['error' => 'Equipment not found.'], 404);
+            }
         }
     }
 
@@ -66,24 +79,43 @@ try {
         json_response(['error' => 'Equipment not found.'], 404);
     }
 
+    $booking = null;
     if ($bookingId !== null) {
         $findBooking = $pdo->prepare(
-            'SELECT id, equipment_id, status FROM bookings
+            'SELECT id, equipment_id, equipment_unit_id, status FROM bookings
              WHERE id = :booking_id AND equipment_id = :equipment_id FOR UPDATE'
         );
         $findBooking->execute([
             'booking_id' => $bookingId,
             'equipment_id' => $equipmentId,
         ]);
+    } elseif ($unitId !== null) {
+        $findBooking = $pdo->prepare(
+            "SELECT id, equipment_id, equipment_unit_id, status FROM bookings
+             WHERE equipment_unit_id = :unit_id AND status = 'Booked'
+             ORDER BY booked_at, id LIMIT 1 FOR UPDATE"
+        );
+        $findBooking->execute(['unit_id' => $unitId]);
+        $booking = $findBooking->fetch();
+        if (!$booking) {
+            $findBooking = $pdo->prepare(
+                "SELECT id, equipment_id, equipment_unit_id, status FROM bookings
+                 WHERE equipment_id = :equipment_id AND equipment_unit_id IS NULL AND status = 'Booked'
+                 ORDER BY booked_at, id LIMIT 1 FOR UPDATE"
+            );
+            $findBooking->execute(['equipment_id' => $equipmentId]);
+        }
     } else {
         $findBooking = $pdo->prepare(
-            "SELECT id, equipment_id, status FROM bookings
+            "SELECT id, equipment_id, equipment_unit_id, status FROM bookings
              WHERE equipment_id = :equipment_id AND status = 'Booked'
              ORDER BY booked_at, id LIMIT 1 FOR UPDATE"
         );
         $findBooking->execute(['equipment_id' => $equipmentId]);
     }
-    $booking = $findBooking->fetch();
+    if (!$booking) {
+        $booking = $findBooking->fetch();
+    }
     if (!$booking) {
         $pdo->rollBack();
         json_response(['error' => 'No active booking was found for this return.'], 409);
@@ -95,6 +127,33 @@ try {
     if ((int) $equipment['available_qty'] >= (int) $equipment['total_qty']) {
         $pdo->rollBack();
         json_response(['error' => 'Equipment stock is already at its total quantity.'], 409);
+    }
+
+    $returnedUnitId = $booking['equipment_unit_id'] !== null
+        ? (int) $booking['equipment_unit_id']
+        : ($unitIsBooked ? $unitId : null);
+    if ($returnedUnitId === null) {
+        $findBookedUnit = $pdo->prepare(
+            "SELECT id FROM equipment_units
+             WHERE equipment_id = :equipment_id AND status = 'Booked'
+             ORDER BY id LIMIT 1 FOR UPDATE"
+        );
+        $findBookedUnit->execute(['equipment_id' => $equipmentId]);
+        $candidateUnitId = $findBookedUnit->fetchColumn();
+        $returnedUnitId = $candidateUnitId === false ? null : (int) $candidateUnitId;
+    }
+    if ($returnedUnitId !== null) {
+        $updateUnit = $pdo->prepare(
+            "UPDATE equipment_units SET status = 'Available'
+             WHERE id = :id AND equipment_id = :equipment_id AND status = 'Booked'"
+        );
+        $updateUnit->execute([
+            'id' => $returnedUnitId,
+            'equipment_id' => $equipmentId,
+        ]);
+        if ($updateUnit->rowCount() !== 1) {
+            throw new RuntimeException('Equipment unit status changed while processing return.');
+        }
     }
 
     $updateBooking = $pdo->prepare(
