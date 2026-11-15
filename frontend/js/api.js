@@ -68,22 +68,44 @@ async function requestJson(url, options = {}) {
 }
 
 export async function getEquipment() {
+  return (await getInventory()).equipment;
+}
+
+export async function getInventory() {
   const result = await requestJson(EQUIPMENT_ENDPOINT);
-  const list = Array.isArray(result) ? result : result && (
-    Array.isArray(result.equipment) ? result.equipment :
-    Array.isArray(result.data) ? result.data :
-    result.data && Array.isArray(result.data.equipment) ? result.data.equipment : null
-  );
-  if (!list) {
-    throw new Error("The equipment API response must contain an equipment array.");
+  if (
+    !result
+    || !Array.isArray(result.equipment)
+    || !Array.isArray(result.categories)
+    || result.categories.some((category) => (
+      !category || typeof category.name !== "string" || typeof category.prefix !== "string"
+    ))
+  ) {
+    throw new Error("The equipment API response must contain equipment and categories arrays.");
   }
-  return list;
+  return { equipment: result.equipment, categories: result.categories };
 }
 
 export async function addEquipment(formData) {
   return requestJson(EQUIPMENT_ENDPOINT, {
     method: "POST",
     body: formData
+  });
+}
+
+export async function deleteEquipment(equipment_id) {
+  return requestJson(EQUIPMENT_ENDPOINT, {
+    method: "DELETE",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ equipment_id })
+  });
+}
+
+export async function deleteCategory(category) {
+  return requestJson(EQUIPMENT_ENDPOINT, {
+    method: "DELETE",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ category })
   });
 }
 

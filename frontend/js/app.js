@@ -1,8 +1,11 @@
-import { addEquipment, bookEquipment, getBookings, getEquipment, getSession } from "./api.js";
+import {
+  addEquipment, bookEquipment, deleteCategory as deleteCategoryRequest,
+  deleteEquipment as deleteEquipmentRequest, getBookings, getInventory, getSession
+} from "./api.js";
 import "./qr-generator.js";
 import "./qr-scanner.js";
 
-const CATEGORIES = ["All equipment", "Sensors", "Microcontrollers", "Actuators", "Power", "Other"];
+const ALL_EQUIPMENT = "All equipment";
 const CATEGORY_COLORS = {
   Sensors: "bg-emerald-50 text-emerald-800",
   Microcontrollers: "bg-indigo-50 text-indigo-800",
@@ -12,8 +15,9 @@ const CATEGORY_COLORS = {
 const REFRESH_INTERVAL = 30000;
 
 let equipment = [];
-let studentFilter = "All equipment";
-let adminFilter = "All equipment";
+let categories = [];
+let studentFilter = ALL_EQUIPMENT;
+let adminFilter = ALL_EQUIPMENT;
 let refreshTimer;
 let qrGenerator = null;
 let qrScanner = null;
@@ -37,7 +41,7 @@ function getName(item) {
 
 function getCategory(item) {
   const category = String(item.category ?? "");
-  return CATEGORIES.includes(category) && category !== "All equipment" ? category : "Other";
+  return categories.some((entry) => entry.name === category) ? category : "Other";
 }
 
 function getAvailable(item) {
@@ -61,7 +65,8 @@ function getDescription(item) {
 }
 
 function renderFilters(root, selected, onAttribute) {
-  root.innerHTML = CATEGORIES.map((category) => `
+  const filterCategories = [ALL_EQUIPMENT, ...categories.map((category) => category.name)];
+  root.innerHTML = filterCategories.map((category) => `
     <button type="button" class="rounded-md px-3 py-2 text-sm font-semibold transition ${selected === category ? "border border-forest/10 bg-[#e8eee6] text-forest" : "text-slate-600 hover:bg-slate-100 hover:text-ink"}"
       data-filter="${escapeHtml(category)}" aria-pressed="${selected === category}">
       ${escapeHtml(category)}
@@ -76,7 +81,7 @@ function renderFilters(root, selected, onAttribute) {
 function filteredEquipment(selected, query) {
   const needle = query.trim().toLowerCase();
   return equipment.filter((item) => {
-    const categoryMatches = selected === "All equipment" || getCategory(item) === selected;
+    const categoryMatches = selected === ALL_EQUIPMENT || getCategory(item) === selected;
     const text = `${getName(item)} ${getCategory(item)} ${getId(item)} ${item.location ?? ""}`.toLowerCase();
     return categoryMatches && (!needle || text.includes(needle));
   });
@@ -146,11 +151,10 @@ function renderStudent() {
 }
 
 function renderSummary() {
-  const categories = ["Sensors", "Microcontrollers", "Actuators", "Power"];
   const total = equipment.reduce((sum, item) => sum + getAvailable(item), 0);
   const summary = [{ category: "All categories", quantity: total }, ...categories.map((category) => ({
-    category,
-    quantity: equipment.filter((item) => getCategory(item) === category).reduce((sum, item) => sum + getAvailable(item), 0)
+    category: category.name,
+    quantity: equipment.filter((item) => getCategory(item) === category.name).reduce((sum, item) => sum + getAvailable(item), 0)
   }))];
   document.getElementById("admin-summary").innerHTML = summary.map((entry, index) => `
     <article class="rounded-lg border border-slate-200 ${index === 0 ? "bg-[#e2eee4]" : "bg-white"} p-4 shadow-sm sm:p-5">
@@ -173,7 +177,10 @@ function adminCard(item) {
       <p class="mt-2 text-sm leading-6 text-slate-600">${escapeHtml(getDescription(item))}</p>
       <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
         <span class="truncate pr-2 text-xs text-slate-600">${escapeHtml(item.location || `${Array.isArray(item.units) ? item.units.length : 0} individual items`)}</span>
-        ${firstUnit ? `<button type="button" data-qr-action="generate" data-qr-id="${escapeHtml(firstUnit.qr_id)}" class="shrink-0 rounded-md border border-forest/20 px-3 py-2.5 text-sm font-bold text-forest hover:bg-[#edf2eb]">Generate item QR</button>` : ""}
+        <div class="flex flex-wrap gap-2">
+          ${firstUnit ? `<button type="button" data-qr-action="generate" data-qr-id="${escapeHtml(firstUnit.qr_id)}" class="shrink-0 rounded-md border border-forest/20 px-3 py-2.5 text-sm font-bold text-forest hover:bg-[#edf2eb]">Generate item QR</button>` : ""}
+          <button type="button" data-delete-equipment="${escapeHtml(getEquipmentId(item))}" class="shrink-0 rounded-md border border-red-200 px-3 py-2.5 text-sm font-bold text-red-700 hover:bg-red-50">Delete equipment</button>
+        </div>
       </div>
     </div>
   </article>`;
@@ -208,16 +215,17 @@ function syncQrGenerator() {
     name: getName(item),
     category: getCategory(item)
   })));
-  const signature = JSON.stringify(items);
+  const signature = JSON.stringify({ items, categories });
   if (qrGenerator && signature === qrItemsSignature) return;
   if (!window.ROLIMQRGenerator) {
     toast("The QR generator could not be loaded.", true);
     return;
   }
   if (!qrGenerator) {
-    qrGenerator = window.ROLIMQRGenerator.init({ items });
+    qrGenerator = window.ROLIMQRGenerator.init({ items, categories });
   } else {
     qrGenerator.setItems(items);
+    qrGenerator.setCategories(categories);
   }
   qrItemsSignature = signature;
 }
@@ -260,6 +268,25 @@ async function loadBookings() {
 function renderAdmin() {
   const filterRoot = document.getElementById("admin-filters");
   const grid = document.getElementById("admin-equipment");
+  if (adminFilter !== ALL_EQUIPMENT && !categories.some((category) => category.name === adminFilter)) {
+    adminFilter = ALL_EQUIPMENT;
+  }
+  const categorySelect = document.querySelector('#equipment-form select[name="category"]');
+  const selectedCategory = categorySelect.value;
+  categorySelect.replaceChildren(...categories.map((category) => new Option(category.name, category.name)));
+  if (categories.some((category) => category.name === selectedCategory)) {
+    categorySelect.value = selectedCategory;
+  } else if (categories.length > 0) {
+    categorySelect.value = categories[0].name;
+  }
+  document.getElementById("open-add-equipment").disabled = categories.length === 0;
+  document.getElementById("admin-category-list").innerHTML = categories.map((category) => {
+    const itemCount = equipment.filter((item) => item.category === category.name).length;
+    return `<div class="flex items-center justify-between gap-3 rounded-md border border-slate-200 bg-white px-3 py-2">
+      <span class="text-sm font-semibold">${escapeHtml(category.name)} <span class="font-normal text-slate-500">· ${itemCount} item${itemCount === 1 ? "" : "s"}</span></span>
+      <button type="button" data-delete-category="${escapeHtml(category.name)}" ${itemCount > 0 ? "disabled title=\"Delete all equipment in this category first\"" : ""} class="rounded-md border border-red-200 px-3 py-1.5 text-xs font-bold text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50">Delete</button>
+    </div>`;
+  }).join("");
   const visible = filteredEquipment(adminFilter, document.getElementById("admin-search").value);
   renderFilters(filterRoot, adminFilter, (category) => {
     adminFilter = category;
@@ -290,7 +317,9 @@ async function loadEquipment({ silent = false } = {}) {
   const page = document.body.dataset.page;
   if (!silent) setStatus(page, "Loading equipment…");
   try {
-    equipment = await getEquipment();
+    const inventory = await getInventory();
+    equipment = inventory.equipment;
+    categories = inventory.categories;
     if (page === "student") renderStudent();
     else {
       renderAdmin();
@@ -341,13 +370,42 @@ async function handleAddEquipment(event) {
     form.reset();
     document.getElementById("equipment-modal").close();
     toast("Equipment added to inventory.");
-    adminFilter = "All equipment";
+    adminFilter = ALL_EQUIPMENT;
     await loadEquipment({ silent: true });
   } catch (error) {
     console.error("Could not add equipment.", error);
     toast(error.message, true);
   } finally {
     submit.disabled = false;
+  }
+}
+
+async function handleDeleteEquipment(equipmentId) {
+  const item = equipment.find((candidate) => String(getEquipmentId(candidate)) === equipmentId);
+  if (!item || !window.confirm(`Delete "${getName(item)}"? Equipment with any booking history cannot be deleted.`)) {
+    return;
+  }
+  try {
+    await deleteEquipmentRequest(equipmentId);
+    toast("Equipment deleted.");
+    await Promise.all([loadEquipment({ silent: true }), loadBookings()]);
+  } catch (error) {
+    console.error("Could not delete equipment.", error);
+    toast(error.message, true);
+  }
+}
+
+async function handleDeleteCategory(category) {
+  if (!window.confirm(`Delete the "${category}" category? Only empty categories can be deleted.`)) {
+    return;
+  }
+  try {
+    await deleteCategoryRequest(category);
+    toast("Category deleted.");
+    await loadEquipment({ silent: true });
+  } catch (error) {
+    console.error("Could not delete category.", error);
+    toast(error.message, true);
   }
 }
 
@@ -380,8 +438,17 @@ function startAdminPage() {
   document.getElementById("open-add-equipment").addEventListener("click", () => document.getElementById("equipment-modal").showModal());
   document.getElementById("equipment-form").addEventListener("submit", handleAddEquipment);
   document.getElementById("admin-equipment").addEventListener("click", (event) => {
+    const deleteButton = event.target.closest("[data-delete-equipment]");
+    if (deleteButton) {
+      handleDeleteEquipment(deleteButton.dataset.deleteEquipment);
+      return;
+    }
     const button = event.target.closest('[data-qr-action="generate"]');
     if (button && qrGenerator) qrGenerator.open(button.dataset.qrId);
+  });
+  document.getElementById("admin-category-list").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-delete-category]");
+    if (button && !button.disabled) handleDeleteCategory(button.dataset.deleteCategory);
   });
   document.querySelectorAll('[data-qr-action="scan"]').forEach((button) => {
     button.addEventListener("click", openQrScanner);

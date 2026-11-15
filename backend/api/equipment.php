@@ -3,7 +3,8 @@ declare(strict_types=1);
 
 require __DIR__ . '/bootstrap.php';
 
-$categories = ['Sensors', 'Microcontrollers', 'Actuators', 'Power', 'Other'];
+$categoryRows = $pdo->query('SELECT name, prefix FROM categories ORDER BY name')->fetchAll();
+$categories = array_column($categoryRows, 'name');
 $method = $_SERVER['REQUEST_METHOD'] ?? '';
 
 if ($method === 'GET') {
@@ -71,6 +72,7 @@ if ($method === 'GET') {
     unset($item);
 
     json_response([
+        'categories' => $categoryRows,
         'category_counts' => $counts,
         'equipment' => $equipment,
     ]);
@@ -97,6 +99,12 @@ if ($method === 'POST') {
     }
     if ($quantity === false) {
         json_response(['error' => 'total_qty must be a positive whole number no greater than 99999.'], 400);
+    }
+    $categoryStatement = $pdo->prepare('SELECT prefix FROM categories WHERE name = :category');
+    $categoryStatement->execute(['category' => $category]);
+    $categoryDetails = $categoryStatement->fetch();
+    if (!$categoryDetails) {
+        json_response(['error' => 'A valid equipment category is required.'], 400);
     }
 
     $imagePath = null;
@@ -151,17 +159,19 @@ if ($method === 'POST') {
         }
     }
 
-    $prefixes = [
-        'Sensors' => 'SN',
-        'Microcontrollers' => 'MC',
-        'Actuators' => 'AC',
-        'Power' => 'PW',
-        'Other' => 'OT',
-    ];
-
     try {
         $pdo->beginTransaction();
 
+        $categoryLock = $pdo->prepare(
+            'SELECT prefix FROM categories WHERE name = :category FOR UPDATE'
+        );
+        $categoryLock->execute(['category' => $category]);
+        $categoryDetails = $categoryLock->fetch();
+        if (!$categoryDetails) {
+            $pdo->rollBack();
+            json_response(['error' => 'This category was removed. Refresh and try again.'], 409);
+        }
+        $prefix = $categoryDetails['prefix'];
         $counterStatement = $pdo->prepare(
             'SELECT next_number FROM qr_counters WHERE category = :category FOR UPDATE'
         );
@@ -171,7 +181,7 @@ if ($method === 'POST') {
             throw new RuntimeException('QR counter is missing for category ' . $category);
         }
 
-        $qrId = $prefixes[$category] . str_pad((string) $nextNumber, 4, '0', STR_PAD_LEFT);
+        $qrId = $prefix . str_pad((string) $nextNumber, 4, '0', STR_PAD_LEFT);
         $updateCounter = $pdo->prepare(
             'UPDATE qr_counters SET next_number = next_number + :quantity WHERE category = :category'
         );
@@ -205,7 +215,7 @@ if ($method === 'POST') {
         for ($unitNumber = 1; $unitNumber <= $quantity; $unitNumber++) {
             $unitQrId = $unitNumber === 1
                 ? $qrId
-                : $prefixes[$category] . str_pad((string) ((int) $nextNumber + $unitNumber - 1), 4, '0', STR_PAD_LEFT);
+                : $prefix . str_pad((string) ((int) $nextNumber + $unitNumber - 1), 4, '0', STR_PAD_LEFT);
             $insertUnit->execute([
                 'equipment_id' => $equipmentId,
                 'qr_id' => $unitQrId,
@@ -243,5 +253,110 @@ if ($method === 'POST') {
     ], 201);
 }
 
-header('Allow: GET, POST');
+if ($method === 'DELETE') {
+    require_csrf_token();
+    require_role('admin');
+
+    $data = request_data();
+    $hasEquipmentId = array_key_exists('equipment_id', $data);
+    $hasCategory = array_key_exists('category', $data);
+    if ($hasEquipmentId === $hasCategory) {
+        json_response(['error' => 'Provide exactly one of equipment_id or category.'], 400);
+    }
+
+    if ($hasEquipmentId) {
+        $equipmentId = filter_var(
+            $data['equipment_id'],
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1]]
+        );
+        if ($equipmentId === false) {
+            json_response(['error' => 'equipment_id must be a positive whole number.'], 400);
+        }
+
+        try {
+            $pdo->beginTransaction();
+            $equipmentStatement = $pdo->prepare(
+                'SELECT id, image_path FROM equipment WHERE id = :id FOR UPDATE'
+            );
+            $equipmentStatement->execute(['id' => $equipmentId]);
+            $equipment = $equipmentStatement->fetch();
+            if (!$equipment) {
+                $pdo->rollBack();
+                json_response(['error' => 'Equipment not found.'], 404);
+            }
+
+            $bookingStatement = $pdo->prepare(
+                'SELECT COUNT(*) FROM bookings WHERE equipment_id = :equipment_id'
+            );
+            $bookingStatement->execute(['equipment_id' => $equipmentId]);
+            if ((int) $bookingStatement->fetchColumn() > 0) {
+                $pdo->rollBack();
+                json_response(['error' => 'Equipment with booking history cannot be deleted.'], 409);
+            }
+
+            $deleteUnits = $pdo->prepare('DELETE FROM equipment_units WHERE equipment_id = :equipment_id');
+            $deleteUnits->execute(['equipment_id' => $equipmentId]);
+            $deleteEquipment = $pdo->prepare('DELETE FROM equipment WHERE id = :id');
+            $deleteEquipment->execute(['id' => $equipmentId]);
+            $pdo->commit();
+        } catch (Throwable $exception) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            error_log('ROLIM equipment deletion failed: ' . $exception->getMessage());
+            json_response(['error' => 'Equipment could not be deleted.'], 500);
+        }
+
+        if (
+            is_string($equipment['image_path'])
+            && preg_match('~^uploads/[a-z0-9_-]+\.(?:jpg|jpeg|png|webp)$~i', $equipment['image_path'])
+        ) {
+            $imageFile = dirname(__DIR__) . DIRECTORY_SEPARATOR
+                . str_replace('/', DIRECTORY_SEPARATOR, $equipment['image_path']);
+            if (is_file($imageFile) && !unlink($imageFile)) {
+                error_log('ROLIM could not remove deleted equipment image: ' . $imageFile);
+            }
+        }
+        json_response(['message' => 'Equipment deleted.']);
+    }
+
+    if (!is_string($data['category']) || !in_array($data['category'], $categories, true)) {
+        json_response(['error' => 'A valid equipment category is required.'], 400);
+    }
+    $category = $data['category'];
+
+    try {
+        $pdo->beginTransaction();
+        $categoryLock = $pdo->prepare('SELECT name FROM categories WHERE name = :category FOR UPDATE');
+        $categoryLock->execute(['category' => $category]);
+        if ($categoryLock->fetchColumn() === false) {
+            $pdo->rollBack();
+            json_response(['error' => 'Category not found.'], 404);
+        }
+
+        $equipmentCount = $pdo->prepare('SELECT COUNT(*) FROM equipment WHERE category = :category');
+        $equipmentCount->execute(['category' => $category]);
+        if ((int) $equipmentCount->fetchColumn() > 0) {
+            $pdo->rollBack();
+            json_response(['error' => 'Delete or move all equipment in this category before deleting it.'], 409);
+        }
+
+        $deleteCounter = $pdo->prepare('DELETE FROM qr_counters WHERE category = :category');
+        $deleteCounter->execute(['category' => $category]);
+        $deleteCategory = $pdo->prepare('DELETE FROM categories WHERE name = :category');
+        $deleteCategory->execute(['category' => $category]);
+        $pdo->commit();
+    } catch (Throwable $exception) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        error_log('ROLIM category deletion failed: ' . $exception->getMessage());
+        json_response(['error' => 'Category could not be deleted.'], 500);
+    }
+
+    json_response(['message' => 'Category deleted.']);
+}
+
+header('Allow: GET, POST, DELETE');
 json_response(['error' => 'Method not allowed.'], 405);

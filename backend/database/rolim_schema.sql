@@ -22,11 +22,25 @@ CREATE TABLE IF NOT EXISTS users (
     KEY idx_users_role (role)
 ) ENGINE=InnoDB;
 
+CREATE TABLE IF NOT EXISTS categories (
+    name VARCHAR(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+    prefix VARCHAR(2) NOT NULL,
+    PRIMARY KEY (name),
+    UNIQUE KEY uq_categories_prefix (prefix)
+) ENGINE=InnoDB;
+
+INSERT IGNORE INTO categories (name, prefix) VALUES
+    ('Sensors', 'SN'),
+    ('Microcontrollers', 'MC'),
+    ('Actuators', 'AC'),
+    ('Power', 'PW'),
+    ('Other', 'OT');
+
 CREATE TABLE IF NOT EXISTS equipment (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     qr_id VARCHAR(32) NOT NULL,
     name VARCHAR(150) NOT NULL,
-    category ENUM('Sensors', 'Microcontrollers', 'Actuators', 'Power', 'Other') NOT NULL,
+    category VARCHAR(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
     image_path VARCHAR(255) DEFAULT NULL,
     total_qty INT UNSIGNED NOT NULL,
     available_qty INT UNSIGNED NOT NULL,
@@ -34,6 +48,10 @@ CREATE TABLE IF NOT EXISTS equipment (
     PRIMARY KEY (id),
     UNIQUE KEY uq_equipment_qr_id (qr_id),
     KEY idx_equipment_category (category),
+    CONSTRAINT fk_equipment_category
+        FOREIGN KEY (category) REFERENCES categories (name)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT,
     CONSTRAINT chk_equipment_quantities CHECK (available_qty <= total_qty)
 ) ENGINE=InnoDB;
 
@@ -82,9 +100,13 @@ CREATE TABLE IF NOT EXISTS bookings (
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS qr_counters (
-    category ENUM('Sensors', 'Microcontrollers', 'Actuators', 'Power', 'Other') NOT NULL,
+    category VARCHAR(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
     next_number INT UNSIGNED NOT NULL,
-    PRIMARY KEY (category)
+    PRIMARY KEY (category),
+    CONSTRAINT fk_qr_counters_category
+        FOREIGN KEY (category) REFERENCES categories (name)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
 INSERT IGNORE INTO qr_counters (category, next_number) VALUES

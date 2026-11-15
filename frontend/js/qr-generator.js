@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const categories = [
+  const DEFAULT_CATEGORIES = [
     { name: 'Sensors', prefix: 'SN' },
     { name: 'Microcontrollers', prefix: 'MC' },
     { name: 'Actuators', prefix: 'AC' },
@@ -17,6 +17,13 @@
     };
   }
 
+  function normalizeCategory(category) {
+    return {
+      name: String(category.name || ''),
+      prefix: String(category.prefix || '')
+    };
+  }
+
   function init(options) {
     options = options || {};
     const triggerSelector = options.triggerSelector || '[data-open-qr-generator]';
@@ -27,6 +34,7 @@
     }
 
     const items = (options.items || []).map(normalizeItem);
+    let categories = (options.categories || DEFAULT_CATEGORIES).map(normalizeCategory);
     const modal = document.createElement('div');
     modal.className = 'rolim-qr-modal';
     modal.setAttribute('role', 'dialog');
@@ -88,16 +96,32 @@
     const downloadButtons = modal.querySelectorAll('.rolim-qr-download');
     let labelCanvas = null;
 
-    categories.forEach(function (category) {
-      const option = document.createElement('option');
-      option.value = category.name;
-      option.textContent = category.name;
-      categorySelect.appendChild(option);
-    });
-    idInput.placeholder = 'For example, ' + categories[0].prefix + '0001';
+    function updateCategories(newCategories) {
+      const selectedCategory = categorySelect.value;
+      const normalizedCategories = (newCategories || []).map(normalizeCategory);
+      categories.splice(0, categories.length);
+      normalizedCategories.forEach(function (category) {
+        categories.push(category);
+      });
+      categorySelect.replaceChildren();
+      categories.forEach(function (category) {
+        categorySelect.add(new Option(category.name, category.name));
+      });
+      categorySelect.value = categories.some(function (category) {
+        return category.name === selectedCategory;
+      }) ? selectedCategory : (categories[0] ? categories[0].name : '');
+      const category = categories.find(function (item) { return item.name === categorySelect.value; });
+      idInput.placeholder = category
+        ? 'For example, ' + category.prefix + '0001'
+        : 'Enter an equipment ID';
+    }
+
+    updateCategories(categories);
     categorySelect.addEventListener('change', function () {
       const category = categories.find(function (item) { return item.name === categorySelect.value; });
-      if (category) idInput.placeholder = 'For example, ' + category.prefix + '0001';
+      idInput.placeholder = category
+        ? 'For example, ' + category.prefix + '0001'
+        : 'Enter an equipment ID';
     });
 
     items.forEach(function (item, index) {
@@ -222,7 +246,8 @@
         items.forEach(function (item, index) {
           itemSelect.add(new Option(item.name + ' (' + item.id + ')', String(index)));
         });
-      }
+      },
+      setCategories: updateCategories
     };
   }
 
