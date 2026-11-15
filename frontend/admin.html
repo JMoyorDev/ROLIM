@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f3">
+  <title>Admin inventory | ROLIM</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { forest: "#164c3a", ink: "#1d2b23", paper: "#f5f7f3", leaf: "#d8f17d" },
+          fontFamily: { display: ["Manrope", "Segoe UI", "sans-serif"], body: ["DM Sans", "Segoe UI", "sans-serif"], mono: ["DM Mono", "Consolas", "monospace"] }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body class="min-h-screen bg-paper font-body text-ink antialiased" data-page="admin">
+  <header class="sticky top-0 z-30 border-b border-ink/10 bg-paper/95 backdrop-blur">
+    <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:h-[72px] sm:px-8 lg:px-12">
+      <a class="flex items-center gap-2.5 font-display text-lg font-extrabold tracking-tight" href="admin.html" aria-label="ROLIM admin dashboard">
+        <span class="grid h-9 w-9 place-items-center rounded-lg rounded-bl-sm bg-forest text-lg text-leaf">R</span>
+        <span>ROLIM<span class="mt-0.5 block font-mono text-[10px] font-normal tracking-[.14em] text-slate-500">ROBOTICS LAB</span></span>
+      </a>
+      <nav class="flex items-center gap-3 text-xs font-semibold sm:gap-8 sm:text-sm" aria-label="Main navigation">
+        <a class="border-b-2 border-forest py-[22px] text-ink sm:py-[27px]" href="admin.html" aria-current="page">Inventory</a>
+        <a class="text-slate-600 transition hover:text-forest" href="index.html">Student Portal <span class="text-orange-600">↗</span></a>
+      </nav>
+      <div class="flex items-center gap-2 text-xs font-semibold"><span class="grid h-7 w-7 place-items-center rounded-full bg-[#e2ede3] text-forest">R</span><span id="authenticated-user" class="hidden sm:inline">Lab manager</span><button id="logout-button" type="button" class="rounded-md border border-slate-300 px-3 py-2 text-slate-700 transition hover:border-forest hover:text-forest">Sign out</button></div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl px-4 py-6 sm:px-8 sm:py-8 lg:px-12 lg:py-12">
+    <section class="relative flex min-h-52 items-center justify-between overflow-hidden rounded-xl bg-[#e8eee6] px-5 py-7 sm:px-10 sm:py-8">
+      <div class="relative z-10">
+        <p class="font-mono text-xs font-medium tracking-[.13em] text-forest"><span class="mr-2 inline-block h-2 w-2 rounded-full bg-emerald-500"></span>INVENTORY CONTROL</p>
+        <h1 class="mt-4 font-display text-3xl font-extrabold leading-[1.04] tracking-[-.05em] sm:text-5xl">Your lab,<br><span class="text-forest">in good hands.</span></h1>
+        <p class="mt-3 max-w-lg text-sm leading-6 text-slate-700 sm:text-base">A clear view of what’s available, what’s running low, and what your team is building with.</p>
+      </div>
+      <div class="relative mr-[4%] hidden h-36 w-36 shrink-0 items-center justify-center rounded-full bg-[#dce8d9] text-5xl text-forest sm:flex lg:mr-[8%]" aria-hidden="true">
+        <span>▦</span>
+      </div>
+    </section>
+
+    <section class="py-7 sm:py-9" aria-labelledby="stock-heading">
+      <div class="flex flex-wrap items-center justify-between gap-2"><p id="stock-heading" class="font-mono text-xs font-medium tracking-[.12em] text-slate-600">STOCK SNAPSHOT</p><p class="text-xs text-slate-600 sm:text-sm">Available units <span class="px-2 text-slate-300">/</span>Live from inventory API</p></div>
+      <div id="admin-summary" class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5"></div>
+    </section>
+
+    <section aria-labelledby="inventory-heading">
+      <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div><p class="font-mono text-xs font-medium tracking-[.12em] text-slate-600">THE INVENTORY</p><h2 id="inventory-heading" class="mt-2 font-display text-3xl font-extrabold tracking-[-.045em] sm:text-4xl">Equipment <span id="admin-count" class="ml-1 align-[4px] rounded-md bg-[#e8eee6] px-2 py-1 font-mono text-xs font-medium tracking-normal text-forest">—</span></h2></div>
+        <button id="open-add-equipment" type="button" class="inline-flex items-center justify-center gap-2 rounded-md bg-forest px-4 py-3 text-sm font-bold text-white transition hover:bg-emerald-950"><span class="text-lg leading-none text-leaf">＋</span>Add equipment</button>
+      </div>
+      <div class="mt-5 flex flex-col gap-4 border-b border-ink/10 pb-4 sm:flex-row sm:items-center sm:justify-between">
+        <div id="admin-filters" class="flex flex-wrap gap-1.5" role="group" aria-label="Filter by category"></div>
+        <label class="flex h-11 w-full items-center gap-2 rounded-md border border-slate-300 bg-white px-3 text-slate-500 focus-within:border-forest sm:max-w-[280px]"><span aria-hidden="true" class="text-lg">⌕</span><span class="sr-only">Search inventory</span><input id="admin-search" class="min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-slate-500" type="search" placeholder="Search inventory..." autocomplete="off"></label>
+      </div>
+      <div id="admin-status" class="py-3 text-sm text-slate-600" role="status" aria-live="polite"></div>
+      <div id="admin-equipment" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+      <div id="admin-empty" class="hidden py-12 text-center"><h3 class="font-display text-xl font-bold">No equipment found</h3><p class="mt-2 text-sm text-slate-600">Try another search or category.</p></div>
+    </section>
+
+    <section class="mt-10 grid gap-4 rounded-lg border border-[#dfe6dc] bg-[#edf2eb] p-5 sm:grid-cols-[48px_1fr_auto] sm:items-center sm:p-6">
+      <span class="grid h-11 w-11 place-items-center rounded-md bg-forest text-2xl text-leaf" aria-hidden="true">▦</span>
+      <div><p class="font-mono text-xs font-medium tracking-[.12em] text-slate-600">QR WORKFLOW</p><h2 class="mt-1 font-display text-lg font-bold tracking-tight sm:text-xl">Scan it. Track it. Return it.</h2><p class="mt-1 text-sm leading-5 text-slate-600">QR actions are ready for Ezekiel’s generator and scanner modules.</p></div>
+      <div class="flex flex-col gap-2 sm:min-w-52"><button type="button" data-qr-action="generate" class="rounded-md border border-forest/25 bg-white px-3 py-2.5 text-left text-sm font-bold text-forest hover:bg-[#f8faf7]">Generate / Download QR <span class="ml-2">↗</span></button><button type="button" data-qr-action="scan" class="rounded-md px-3 py-2 text-left text-sm font-semibold text-slate-700 hover:bg-white">Scan Return QR <span class="ml-2">⌗</span></button></div>
+    </section>
+  </main>
+
+  <footer class="border-t border-ink/10 px-4 py-5 text-xs text-slate-600 sm:px-8 lg:px-12"><div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3"><span class="font-display font-extrabold tracking-tight text-ink">ROLIM <span class="font-mono text-[10px] font-normal tracking-widest text-slate-500">ROBOTICS LAB</span></span><span>Made for curious minds. © <span data-current-year></span> ROLIM Lab</span><a href="index.html" class="text-forest">View student portal ↗</a></div></footer>
+
+  <dialog id="equipment-modal" class="m-auto w-[min(94vw,540px)] rounded-md border border-slate-200 bg-[#fbfcf9] p-0 text-ink shadow-2xl backdrop:bg-ink/50">
+    <form id="equipment-form" class="relative p-6 sm:p-8" enctype="multipart/form-data">
+      <button type="button" class="absolute right-5 top-4 grid h-8 w-8 place-items-center rounded-full border border-slate-200 text-lg text-slate-500" data-close-dialog aria-label="Close add equipment dialog">×</button>
+      <p class="font-mono text-xs font-medium tracking-[.12em] text-slate-600">GROW THE INVENTORY</p><h2 class="mt-2 font-display text-2xl font-extrabold tracking-tight">Add equipment</h2>
+      <div class="mt-4 grid gap-4 sm:grid-cols-2">
+        <label class="text-sm font-semibold sm:col-span-2">Equipment name<input name="name" required maxlength="120" class="mt-2 block h-11 w-full rounded-md border border-slate-300 bg-white px-3 text-sm font-normal outline-none focus:border-forest" placeholder="e.g. Ultrasonic distance sensor"></label>
+        <label class="text-sm font-semibold">Category<select name="category" required class="mt-2 block h-11 w-full rounded-md border border-slate-300 bg-white px-3 text-sm font-normal outline-none focus:border-forest"><option value="Sensors">Sensors</option><option value="Microcontrollers">Microcontrollers</option><option value="Actuators">Actuators</option><option value="Power">Power</option></select></label>
+        <label class="text-sm font-semibold">Available count<input name="available_count" type="number" min="0" max="99999" step="1" value="1" required class="mt-2 block h-11 w-full rounded-md border border-slate-300 bg-white px-3 text-sm font-normal outline-none focus:border-forest"></label>
+        <label class="text-sm font-semibold sm:col-span-2">Equipment photo <span class="font-normal text-slate-500">(PNG/JPG/WebP, max 5 MB)</span><input name="image" type="file" accept="image/png,image/jpeg,image/webp" class="mt-2 block w-full rounded-md border border-slate-300 bg-white p-2 text-xs font-normal"></label>
+      </div>
+      <div class="mt-6 flex flex-wrap gap-2"><button type="submit" class="rounded-md bg-forest px-4 py-3 text-sm font-bold text-white hover:bg-emerald-950">Add to inventory <span class="ml-2 text-leaf">↗</span></button><button type="button" data-close-dialog class="rounded-md px-4 py-3 text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancel</button></div>
+      <p class="mt-4 text-xs leading-5 text-slate-500">The backend should assign the category QR ID (for example SN0001) when it saves the equipment.</p>
+    </form>
+  </dialog>
+
+  <dialog id="qr-modal" class="m-auto w-[min(92vw,400px)] rounded-md border border-slate-200 bg-white p-0 text-ink shadow-2xl backdrop:bg-ink/50">
+    <div class="relative p-6">
+      <button type="button" class="absolute right-4 top-3 grid h-8 w-8 place-items-center rounded-full border border-slate-200 text-lg text-slate-500" data-close-dialog aria-label="Close QR integration dialog">×</button>
+      <p class="font-mono text-xs font-medium tracking-[.12em] text-slate-600">QR MODULE INTEGRATION</p><h2 id="qr-modal-title" class="mt-2 font-display text-xl font-extrabold">QR integration slot</h2>
+      <p id="qr-modal-copy" class="mt-3 text-xs leading-6 text-slate-500"></p>
+      <p class="mt-3 rounded-md bg-[#edf2eb] p-3 font-mono text-xs leading-5 text-forest">Planned modules: <code>qr-generator.js</code> and <code>qr-scanner.js</code></p>
+      <button type="button" data-close-dialog class="mt-5 rounded-sm bg-forest px-4 py-3 text-xs font-bold text-white">Close</button>
+    </div>
+  </dialog>
+  <div id="toast-region" class="fixed bottom-5 right-5 z-50 grid max-w-sm gap-2" aria-live="polite" aria-atomic="true"></div>
+  <script type="module" src="js/auth.js"></script>
+</body>
+</html>
