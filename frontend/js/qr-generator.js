@@ -67,23 +67,6 @@
         '<div class="rolim-qr-render" aria-hidden="true"></div>' +
       '</div>';
 
-    const style = document.createElement('style');
-    style.textContent =
-      '.rolim-qr-modal{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:16px;background:#0009;font:14px/1.45 Arial,sans-serif}' +
-      '.rolim-qr-modal[hidden]{display:none}' +
-      '.rolim-qr-dialog{position:relative;box-sizing:border-box;width:min(100%,480px);max-height:90vh;overflow:auto;padding:24px;border-radius:10px;background:#fff;color:#172033;box-shadow:0 12px 40px #0004}' +
-      '.rolim-qr-dialog h2{margin:0 32px 18px 0;font-size:21px}' +
-      '.rolim-qr-close{position:absolute;top:12px;right:14px;border:0;background:none;font-size:28px;cursor:pointer}' +
-      '.rolim-qr-field{display:grid;gap:6px;margin:12px 0;font-weight:600}' +
-      '.rolim-qr-field input,.rolim-qr-field select{box-sizing:border-box;width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:5px;font:inherit;font-weight:400}' +
-      '.rolim-qr-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}' +
-      '.rolim-qr-actions button{padding:9px 12px;border:0;border-radius:5px;background:#0876b9;color:#fff;font:inherit;cursor:pointer}' +
-      '.rolim-qr-actions button:disabled{background:#94a3b8;cursor:not-allowed}' +
-      '.rolim-qr-status{min-height:1.4em;color:#334155}' +
-      '.rolim-qr-preview canvas{display:block;width:min(100%,320px);height:auto;margin:12px auto;border:1px solid #e2e8f0}' +
-      '.rolim-qr-render{position:absolute;left:-10000px;top:0}';
-
-    document.head.appendChild(style);
     document.body.appendChild(modal);
 
     const itemSelect = modal.querySelector('.rolim-qr-item');

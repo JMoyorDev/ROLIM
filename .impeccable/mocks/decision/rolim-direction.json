@@ -1,0 +1,228 @@
+{
+  "title": "Choose ROLIM’s visual world",
+  "question": "This redesign covers the student catalog, admin checkout and inventory, sign-in, and first-admin setup. The assigned direction is a tool-room issue ledger: the first screen puts real handoffs ahead of marketing, students compare bookable and in-lab stock, and every physical unit stays identifiable by its QR record. Booking, collection, and return remain distinct; only collection and return change the physical count. The same plain-spoken record language carries across all four screens. Choose a direction, ask for a fresh hand, or take the category-standard option.",
+  "options": [
+    {
+      "id": "assigned",
+      "label": "Tool-Crib Movement Ledger",
+      "kicker": "THE ROLL",
+      "lineage": "Issue and return dockets from a shared university tool room",
+      "thesis": "Every physical tool keeps a readable record from reservation through return.",
+      "palette": ["#f1efe8", "#222a28", "#345c59", "#d96739"],
+      "materials": ["numbered stock sheets", "fine ledger rules", "safety-orange action stamps"],
+      "viewport": "The admin opens on a full-width Needs action register: student, QR item, current state, and the next physical action. Students search a real equipment register and compare bookable units with in-lab stock. One action advances one serialized item from Booked to Collected to Returned; only collection and return change the in-lab count. The same record language anchors catalog, sign-in, and setup.",
+      "risk": "A ledger can feel clerical; real equipment photos and direct student search keep discovery approachable.",
+      "raised": [
+        {
+          "from": "challenger-streaming",
+          "raise": "Real equipment photos give each model a recognition cue; availability stays visible beside the image."
+        },
+        {
+          "from": "challenger-cassette",
+          "raise": "The booking, collection, and return history reads as one ordered lifecycle, never as inferred status."
+        },
+        {
+          "from": "challenger-zoo",
+          "raise": "Physical location remains an explicit searchable record field, not decorative geography."
+        }
+      ],
+      "wireframe": {
+        "cols": 12,
+        "rows": 10,
+        "regions": [
+          {"label": "identity and navigation", "x": 0, "y": 0, "w": 12, "h": 1},
+          {"label": "checkout title and live count", "x": 0, "y": 1, "w": 12, "h": 1},
+          {"label": "state filters", "x": 0, "y": 2, "w": 12, "h": 1, "accent": true},
+          {"label": "serialized checkout register", "x": 0, "y": 3, "w": 12, "h": 5},
+          {"label": "stock and inventory link", "x": 0, "y": 8, "w": 12, "h": 2}
+        ]
+      }
+    },
+    {
+      "id": "model-pick",
+      "label": "Machine-Shop Traveler",
+      "kicker": "IMPECCABLE’S PICK",
+      "lineage": "A machine-shop traveler that follows one serialized part across stations",
+      "thesis": "A clear route record makes each handoff and its next action unmistakable.",
+      "palette": ["#ecebe5", "#202523", "#286a74", "#e36c3d"],
+      "materials": ["station traveler", "stamped route marks", "tabular part numbers"],
+      "viewport": "A focused movement queue leads; each item carries a chronological route from booking to collection to return.",
+      "risk": "The industrial route is familiar and efficient, but can feel admin-first without an inviting catalog.",
+      "wireframe": {
+        "cols": 12,
+        "rows": 10,
+        "regions": [
+          {"label": "navigation", "x": 0, "y": 0, "w": 12, "h": 1},
+          {"label": "active station and next action", "x": 0, "y": 1, "w": 12, "h": 2, "accent": true},
+          {"label": "serial identity rail", "x": 0, "y": 3, "w": 3, "h": 6},
+          {"label": "movement history", "x": 3, "y": 3, "w": 9, "h": 6},
+          {"label": "inventory route", "x": 0, "y": 9, "w": 12, "h": 1}
+        ]
+      }
+    },
+    {
+      "id": "challenger-orienteering",
+      "label": "Orienteering Map & Legend",
+      "verdict": "competitive",
+      "lineage": "A control map with fixed terrain and a separate active course layer",
+      "thesis": "Physical stock is the fixed map; booking and custody are a separate status layer.",
+      "palette": ["#ffffff", "#819161", "#e9c955", "#8a6c58", "#78afc0", "#6a51bc"],
+      "materials": ["contour rules", "ranked legend", "numbered course controls"],
+      "viewport": "A stable inventory legend sits beside the active checkout queue; state never overwrites the physical-stock baseline.",
+      "risk": "The map metaphor can distract from the simple row-by-row work at a lab counter.",
+      "case": "Keeps product clarity by separating fixed stock from changing custody, but the mapping language is less native to the task.",
+      "hero": "https://impeccable.style/worlds/cards/notation-diagram-systems-orienteering-map-hero.webp",
+      "board": "https://impeccable.style/worlds/cards/notation-diagram-systems-orienteering-map.webp",
+      "wireframe": {
+        "cols": 12,
+        "rows": 10,
+        "regions": [
+          {"label": "map key", "x": 0, "y": 0, "w": 3, "h": 2},
+          {"label": "fixed stock terrain", "x": 3, "y": 0, "w": 9, "h": 7},
+          {"label": "active checkout route", "x": 0, "y": 2, "w": 3, "h": 5, "accent": true},
+          {"label": "control register", "x": 0, "y": 7, "w": 12, "h": 3}
+        ]
+      }
+    },
+    {
+      "id": "challenger-japanese-density",
+      "label": "High-Density Control Mosaic",
+      "verdict": "competitive",
+      "lineage": "A tightly ruled utility interface with compact, labeled modules",
+      "thesis": "A strict information mosaic puts more live checkout detail in view.",
+      "palette": ["#ffffff", "#171717", "#d92d2d", "#c8c8c8"],
+      "materials": ["hairline module rules", "compact gothic type", "utility-red state tabs"],
+      "viewport": "The admin sees a dense but labeled checkout register, stock counts, and category controls without a decorative hero.",
+      "risk": "Small type and dense modules are a poor fit for a busy shared lab counter.",
+      "case": "Supports product clarity through scan-dense status and count modules, but the interface language is less identifiable to this lab.",
+      "hero": "https://impeccable.style/worlds/cards/japanese-high-density-web-hero.webp",
+      "board": "https://impeccable.style/worlds/cards/japanese-high-density-web.webp",
+      "wireframe": {
+        "cols": 12,
+        "rows": 10,
+        "regions": [
+          {"label": "two-row utility navigation", "x": 0, "y": 0, "w": 12, "h": 2},
+          {"label": "count modules", "x": 0, "y": 2, "w": 12, "h": 2},
+          {"label": "dense checkout register", "x": 0, "y": 4, "w": 9, "h": 6, "accent": true},
+          {"label": "category controls", "x": 9, "y": 4, "w": 3, "h": 6}
+        ]
+      }
+    },
+    {
+      "id": "challenger-ikeda",
+      "label": "Serialized Data Field",
+      "verdict": "competitive",
+      "lineage": "A black-and-white signal field organized by barcode and numeric sequence",
+      "thesis": "The QR identity becomes the strongest visual anchor for each physical item.",
+      "palette": ["#000000", "#ffffff"],
+      "materials": ["pixel-crisp barcode bands", "tabular numerals", "hairline rules"],
+      "viewport": "A serial-first item register keeps QR identity, current state, and next action together in one high-contrast field.",
+      "risk": "Pure data density can bury plain-language actions and stock meaning.",
+      "case": "The QR identity is native to robotics equipment, but an abstract signal field would weaken task clarity.",
+      "hero": "https://impeccable.style/worlds/cards/ikeda-datamatics-hero.webp",
+      "board": "https://impeccable.style/worlds/cards/ikeda-datamatics.webp",
+      "wireframe": {
+        "cols": 12,
+        "rows": 10,
+        "regions": [
+          {"label": "serial and state index", "x": 0, "y": 0, "w": 12, "h": 2},
+          {"label": "single item identity", "x": 0, "y": 2, "w": 4, "h": 6, "accent": true},
+          {"label": "lifecycle data field", "x": 4, "y": 2, "w": 8, "h": 6},
+          {"label": "human-readable actions", "x": 0, "y": 8, "w": 12, "h": 2}
+        ]
+      }
+    },
+    {
+      "id": "challenger-streaming",
+      "label": "Streaming Catalog Wall",
+      "verdict": "declined",
+      "lineage": "Poster rows that expand to reveal details on focus",
+      "thesis": "A visual wall makes equipment models easy to browse by image.",
+      "palette": ["#101418", "#f0f3f4", "#86d96b"],
+      "materials": ["full-bleed model photography", "horizontal image rails", "focus expansion"],
+      "viewport": "Real equipment photos help identify models, while stock and booking facts remain visible without focus.",
+      "risk": "Expanding cards hide comparison facts and the streaming language is not specific to a robotics lab.",
+      "kept": "Each real equipment model gets a clear recognition image without hiding its availability.",
+      "hero": "https://impeccable.style/worlds/cards/pop-culture-shelf-streaming-title-card-wall-hero.webp",
+      "wireframe": {
+        "cols": 12,
+        "rows": 10,
+        "regions": [
+          {"label": "equipment search", "x": 0, "y": 0, "w": 12, "h": 2},
+          {"label": "image-led model rail", "x": 0, "y": 2, "w": 12, "h": 5, "accent": true},
+          {"label": "always-visible stock table", "x": 0, "y": 7, "w": 12, "h": 3}
+        ]
+      }
+    },
+    {
+      "id": "challenger-cassette",
+      "label": "Cassette J-Card",
+      "verdict": "declined",
+      "lineage": "A hand-ruled cassette insert with ordered sides and running times",
+      "thesis": "A sequence-led record makes the stages of each booking easy to follow.",
+      "palette": ["#ffffff", "#23324f", "#e24b35", "#e8c85b"],
+      "materials": ["lined insert stock", "inked sequence marks", "right-aligned timestamps"],
+      "viewport": "Booking, collection, and return appear as one chronological movement history with current state explicit.",
+      "risk": "The cassette form is distant from the lab and a two-sided layout obscures the single-item lifecycle.",
+      "kept": "Lifecycle events stay ordered and readable; users never have to flip or infer the current state.",
+      "hero": "https://impeccable.style/worlds/cards/vernacular-ephemera-cassette-j-card-hero.webp",
+      "wireframe": {
+        "cols": 12,
+        "rows": 10,
+        "regions": [
+          {"label": "item identity", "x": 0, "y": 0, "w": 12, "h": 2},
+          {"label": "chronological lifecycle", "x": 0, "y": 2, "w": 12, "h": 6, "accent": true},
+          {"label": "next physical action", "x": 0, "y": 8, "w": 12, "h": 2}
+        ]
+      }
+    },
+    {
+      "id": "challenger-zoo",
+      "label": "Garden Guide Map",
+      "verdict": "declined",
+      "lineage": "A folded visitor map with color-coded areas and labeled gates",
+      "thesis": "Spatial categories and clear locations can help students find equipment.",
+      "palette": ["#f5f1e4", "#2c2e2a", "#8ed462", "#f5e211", "#ff705d", "#2ba0ff"],
+      "materials": ["flat-color regions", "location labels", "map legend"],
+      "viewport": "Equipment location remains a searchable field and category filters stay direct, with no invented map data.",
+      "risk": "A map implies spatial data the product does not have and competes with the equipment itself.",
+      "kept": "Physical location remains an explicit searchable record field, not decorative geography.",
+      "hero": "https://impeccable.style/worlds/cards/aww2-zoo-gardens-guide-map-hero.webp",
+      "wireframe": {
+        "cols": 12,
+        "rows": 10,
+        "regions": [
+          {"label": "category and search controls", "x": 0, "y": 0, "w": 12, "h": 2},
+          {"label": "equipment register", "x": 0, "y": 2, "w": 8, "h": 8},
+          {"label": "location and stock key", "x": 8, "y": 2, "w": 4, "h": 8, "accent": true}
+        ]
+      }
+    }
+  ],
+  "reroll": {
+    "registers": ["safer", "bolder"]
+  },
+  "buildPath": {
+    "value": "code",
+    "toggle": false
+  },
+  "canon": true,
+  "canonCard": {
+    "label": "The category standard",
+    "thesis": "A familiar clean SaaS dashboard and ecommerce equipment grid.",
+    "palette": ["#ffffff", "#111827", "#2563eb", "#e5e7eb"],
+    "materials": ["rounded statistic cards", "standard status pills", "product-card grid"],
+    "viewport": "A left navigation, summary cards, and equipment grid; the checkout table sits below.",
+    "risk": "Familiar, but easy to mistake for a generic inventory template.",
+    "wireframe": {
+      "cols": 12,
+      "rows": 10,
+      "regions": [
+        {"label": "side navigation", "x": 0, "y": 0, "w": 2, "h": 10},
+        {"label": "summary cards", "x": 2, "y": 0, "w": 10, "h": 3, "accent": true},
+        {"label": "equipment cards", "x": 2, "y": 3, "w": 10, "h": 7}
+      ]
+    }
+  },
+  "steer": true
+}

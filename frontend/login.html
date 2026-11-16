@@ -3,85 +3,73 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f7f3">
+  <meta name="theme-color" content="#f1efe8">
   <title>Sign in | ROLIM Robotics Lab</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: { forest: "#164c3a", ink: "#1d2b23", paper: "#f5f7f3", leaf: "#d8f17d" },
-          fontFamily: { display: ["Manrope", "Segoe UI", "sans-serif"], body: ["DM Sans", "Segoe UI", "sans-serif"], mono: ["DM Mono", "Consolas", "monospace"] }
-        }
-      }
-    };
-  </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/rolim.css">
   <script type="module" src="js/auth.js"></script>
 </head>
-<body class="min-h-screen bg-paper font-body text-ink antialiased" data-page="login">
-  <main class="mx-auto grid min-h-screen max-w-7xl items-stretch px-4 py-4 sm:px-8 sm:py-8 lg:grid-cols-[1.05fr_.95fr] lg:px-12">
-    <section class="relative hidden min-h-[680px] overflow-hidden rounded-xl bg-[#173f32] p-10 text-white lg:flex lg:flex-col lg:justify-between xl:p-14" aria-label="ROLIM Robotics Lab">
-      <a class="flex w-fit items-center gap-3 font-display text-lg font-extrabold tracking-tight" href="index.html">
-        <span class="grid h-10 w-10 place-items-center rounded-lg rounded-bl-sm bg-leaf text-lg text-forest">R</span>
-        <span>ROLIM<span class="mt-0.5 block font-mono text-[10px] font-normal tracking-[.14em] text-emerald-100/70">ROBOTICS LAB</span></span>
-      </a>
-      <div class="relative z-10 max-w-xl">
-        <p class="font-mono text-xs tracking-[.15em] text-leaf">YOUR LAB. YOUR NEXT IDEA.</p>
-        <h1 class="mt-5 font-display text-5xl font-extrabold leading-[1.04] tracking-[-.05em] xl:text-6xl">Make room<br>for <span class="text-leaf">what’s next.</span></h1>
-        <p class="mt-5 max-w-md text-base leading-7 text-emerald-50/80">Sign in to manage the equipment library and keep your robotics projects moving.</p>
-      </div>
-      <div class="relative flex h-48 items-center justify-center rounded-lg border border-white/10 bg-white/[.04]" aria-hidden="true">
-        <div class="relative h-28 w-40 -rotate-6 rounded-lg border-[5px] border-emerald-950 bg-gradient-to-br from-emerald-400 to-emerald-700 shadow-[7px_10px_0_#103327,12px_18px_24px_rgba(0,0,0,.2)]">
-          <div class="absolute left-1/2 top-1/2 h-11 w-12 -translate-x-1/2 -translate-y-1/2 rounded-md border-[5px] border-emerald-950 bg-[#d6bd74] shadow-[inset_0_0_0_4px_#a28a4b]"></div>
-          <span class="absolute left-5 top-1/2 h-2 w-2 -translate-y-1/2 rounded-full border-2 border-lime-100"></span><span class="absolute right-5 top-1/2 h-2 w-2 -translate-y-1/2 rounded-full border-2 border-lime-100"></span>
-        </div>
-        <span class="absolute bottom-4 left-4 font-mono text-[10px] tracking-[.15em] text-emerald-100/70">TOOLS FOR WHAT’S NEXT</span>
-        <span class="absolute right-5 top-5 font-mono text-[10px] text-leaf">01 / THE LAB</span>
-      </div>
-    </section>
+<body class="auth-page" data-page="login">
+  <header class="auth-header">
+    <a class="brand" href="index.html">
+      <span class="brand__name">ROLIM</span>
+      <span class="brand__caption">Robotics lab</span>
+    </a>
+    <a href="index.html">Equipment register</a>
+  </header>
 
-    <section class="flex min-h-[calc(100vh-2rem)] flex-col justify-between rounded-xl bg-white px-5 py-6 shadow-sm sm:px-10 sm:py-10 lg:min-h-0 lg:rounded-none lg:bg-transparent lg:px-12 lg:py-8 lg:shadow-none xl:px-20">
-      <a class="flex w-fit items-center gap-2.5 font-display text-lg font-extrabold tracking-tight lg:invisible" href="index.html">
-        <span class="grid h-9 w-9 place-items-center rounded-lg rounded-bl-sm bg-forest text-lg text-leaf">R</span>
-        <span>ROLIM<span class="mt-0.5 block font-mono text-[10px] font-normal tracking-[.14em] text-slate-500">ROBOTICS LAB</span></span>
-      </a>
-      <div class="mx-auto w-full max-w-md py-10 lg:py-0">
-        <a class="text-sm font-semibold text-slate-600 transition hover:text-forest" href="index.html">← Back to equipment library</a>
-        <p class="mt-10 font-mono text-xs font-medium tracking-[.14em] text-forest">ROLIM ACCOUNT ACCESS</p>
-        <h2 class="mt-3 font-display text-3xl font-extrabold tracking-[-.04em] sm:text-4xl">Welcome back.</h2>
-        <p class="mt-3 text-sm leading-6 text-slate-600">Sign in to manage inventory or book equipment with your student account.</p>
-        <form id="login-form" class="mt-8">
-          <label class="block text-sm font-semibold" for="login-identifier">Username or email</label>
-          <input id="login-identifier" name="identifier" type="text" required autocomplete="username" maxlength="254" class="mt-2 h-12 w-full rounded-md border border-slate-300 bg-white px-3.5 text-sm outline-none transition placeholder:text-slate-400 focus:border-forest focus:ring-2 focus:ring-forest/10" placeholder="Enter your username or email">
-          <div class="mt-5 flex items-center justify-between"><label class="text-sm font-semibold" for="login-password">Password</label></div>
-          <input id="login-password" name="password" type="password" required autocomplete="current-password" class="mt-2 h-12 w-full rounded-md border border-slate-300 bg-white px-3.5 text-sm outline-none transition placeholder:text-slate-400 focus:border-forest focus:ring-2 focus:ring-forest/10" placeholder="Enter your password">
-          <button type="submit" class="mt-7 flex h-12 w-full items-center justify-center gap-3 rounded-md bg-forest px-4 text-sm font-bold text-white transition hover:bg-emerald-950 disabled:cursor-wait disabled:opacity-70">Sign in <span class="text-leaf">↗</span></button>
-          <p id="login-message" class="mt-4 rounded-md px-3 py-3 text-sm" role="status" aria-live="polite" hidden></p>
-          <button id="register-toggle" type="button" class="mt-5 text-sm font-bold text-forest underline underline-offset-4">Create a student account</button>
-        </form>
-        <form id="register-form" class="mt-8 space-y-4" hidden>
-          <h3 class="font-display text-xl font-bold">Student account</h3>
-          <label class="block text-sm font-semibold">Full name<input name="student_name" required maxlength="120" autocomplete="name" class="mt-2 h-12 w-full rounded-md border border-slate-300 bg-white px-3.5 text-sm font-normal outline-none focus:border-forest" placeholder="Your full name"></label>
-          <label class="block text-sm font-semibold">Student ID<input name="student_id" required maxlength="64" class="mt-2 h-12 w-full rounded-md border border-slate-300 bg-white px-3.5 text-sm font-normal outline-none focus:border-forest" placeholder="Your student ID"></label>
-          <label class="block text-sm font-semibold">Department<input name="department" required maxlength="120" autocomplete="organization" class="mt-2 h-12 w-full rounded-md border border-slate-300 bg-white px-3.5 text-sm font-normal outline-none focus:border-forest" placeholder="Your department"></label>
-          <label class="block text-sm font-semibold">Email<input name="email" type="email" required maxlength="254" autocomplete="email" class="mt-2 h-12 w-full rounded-md border border-slate-300 bg-white px-3.5 text-sm font-normal outline-none focus:border-forest" placeholder="you@example.edu"></label>
-          <label class="block text-sm font-semibold">Password <span class="font-normal text-slate-500">(at least 8 characters)</span><input name="password" type="password" required minlength="8" maxlength="72" autocomplete="new-password" class="mt-2 h-12 w-full rounded-md border border-slate-300 bg-white px-3.5 text-sm font-normal outline-none focus:border-forest" placeholder="Create a password"></label>
-          <button type="submit" class="flex h-12 w-full items-center justify-center rounded-md bg-forest px-4 text-sm font-bold text-white transition hover:bg-emerald-950 disabled:cursor-wait disabled:opacity-70">Create student account</button>
-          <p id="register-message" class="rounded-md px-3 py-3 text-sm" role="status" aria-live="polite" hidden></p>
-          <button id="login-toggle" type="button" class="w-fit text-sm font-bold text-forest underline underline-offset-4">Already registered? Sign in</button>
-        </form>
-        <p id="setup-link" class="mt-6 border-t border-slate-200 pt-5 text-sm leading-6 text-slate-600" hidden>First time setting up ROLIM? <a class="font-bold text-forest underline underline-offset-4" href="setup.html">Create the first administrator account</a>.</p>
-        <div class="mt-6 flex items-start gap-3 rounded-md bg-[#edf2eb] p-3.5 text-xs leading-5 text-slate-600">
-          <span class="font-mono text-forest" aria-hidden="true">i</span>
-          <p>Use your account’s username or email and its password. The first administrator chose their own credentials during setup; ROLIM has no default username or password.</p>
+  <main class="auth-main">
+    <section class="auth-panel">
+      <form id="login-form" class="auth-form" aria-labelledby="login-heading">
+        <header class="auth-heading">
+          <h1 id="login-heading" tabindex="-1">Sign in to ROLIM</h1>
+          <p>Access the equipment register with your lab manager or student account.</p>
+        </header>
+        <label class="form-field" for="login-identifier">Username or email
+          <input id="login-identifier" name="identifier" type="text" required autocomplete="username" maxlength="254" placeholder="Username or email">
+        </label>
+        <label class="form-field" for="login-password">Password
+          <input id="login-password" name="password" type="password" required autocomplete="current-password" placeholder="Password">
+        </label>
+        <div class="auth-form__actions">
+          <button type="submit" class="button button--primary">Sign in</button>
+          <button id="register-toggle" type="button" class="button button--text">Create a student account</button>
         </div>
-      </div>
-      <footer class="mt-8 text-center text-xs text-slate-500">© <span data-current-year></span> ROLIM Robotics Lab <span class="px-2 text-slate-300">/</span>Contact your lab administrator directly for help.</footer>
+        <p id="login-message" class="form-message" role="status" aria-live="polite" hidden></p>
+      </form>
+
+      <form id="register-form" class="auth-form" aria-labelledby="register-heading" hidden>
+        <div class="auth-heading">
+          <h1 id="register-heading" tabindex="-1">Create a student account</h1>
+          <p>Register to request equipment from the lab.</p>
+        </div>
+        <label class="form-field">Full name
+          <input name="student_name" required maxlength="120" autocomplete="name" placeholder="Your full name">
+        </label>
+        <label class="form-field">Student ID
+          <input name="student_id" required maxlength="64" placeholder="Your student ID">
+        </label>
+        <label class="form-field">Department
+          <input name="department" required maxlength="120" autocomplete="organization" placeholder="Your department">
+        </label>
+        <label class="form-field">Email
+          <input name="email" type="email" required maxlength="254" autocomplete="email" placeholder="you@example.edu">
+        </label>
+        <label class="form-field">Password <span class="form-field__hint">(at least 8 characters)</span>
+          <input name="password" type="password" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="Create a password">
+        </label>
+        <div class="auth-form__actions">
+          <button type="submit" class="button button--primary">Create student account</button>
+          <button id="login-toggle" type="button" class="button button--text">Already registered? Sign in</button>
+        </div>
+        <p id="register-message" class="form-message" role="status" aria-live="polite" hidden></p>
+      </form>
+
+      <p id="setup-link" class="info-strip" hidden>First time setting up ROLIM? <a href="setup.html">Create the first administrator account</a>.</p>
+      <p id="account-help" class="info-strip"><strong>Account help</strong><br>Use your username or email and password. ROLIM has no default administrator credentials; contact your lab administrator if you need help.</p>
     </section>
   </main>
+
+  <footer class="auth-footer">© <span data-current-year></span> ROLIM Robotics Lab</footer>
   <script>document.querySelector("[data-current-year]").textContent = new Date().getFullYear();</script>
 </body>
 </html>

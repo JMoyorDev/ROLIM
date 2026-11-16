@@ -2,7 +2,7 @@ import { createInitialAdmin, getSession, getSetupStatus, login, logout, register
 
 function showMessage(element, message, isError = false) {
   element.textContent = message;
-  element.className = `mt-4 rounded-md px-3 py-3 text-sm ${isError ? "bg-red-50 text-red-800" : "bg-emerald-50 text-emerald-900"}`;
+  element.className = `form-message${isError ? " form-message--error" : " form-message--success"}`;
   element.hidden = false;
 }
 
@@ -19,18 +19,21 @@ async function initializeLogin() {
   const form = document.getElementById("login-form");
   const message = document.getElementById("login-message");
   const setupLink = document.getElementById("setup-link");
+  const accountHelp = document.getElementById("account-help");
   const registerForm = document.getElementById("register-form");
   const registerToggle = document.getElementById("register-toggle");
   const loginToggle = document.getElementById("login-toggle");
   const submit = form.querySelector('[type="submit"]');
+  let setupAvailable = false;
 
   try {
     const session = await getSession();
     const setup = await getSetupStatus();
+    setupAvailable = setup.setup_available === true;
     if (session.authenticated) {
       showMessage(message, `You are already signed in as a ${session.user.role}. Sign in below to switch accounts.`);
     }
-    setupLink.hidden = !setup.setup_available;
+    setupLink.hidden = !setupAvailable;
   } catch (error) {
     showMessage(message, error.message, true);
   }
@@ -59,10 +62,16 @@ async function initializeLogin() {
   registerToggle.addEventListener("click", () => {
     form.hidden = true;
     registerForm.hidden = false;
+    setupLink.hidden = true;
+    accountHelp.hidden = true;
+    registerForm.querySelector("#register-heading").focus();
   });
   loginToggle.addEventListener("click", () => {
     registerForm.hidden = true;
     form.hidden = false;
+    setupLink.hidden = !setupAvailable;
+    accountHelp.hidden = false;
+    form.querySelector("#login-heading").focus();
   });
   registerForm.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -187,7 +196,6 @@ async function initializeStudentSession() {
       .join(" · ");
     loginLink.hidden = true;
     logoutButton.hidden = false;
-    document.body.classList.remove("invisible");
   } catch (error) {
     console.error("Could not verify the ROLIM student session.", error);
     window.location.replace("login.html");

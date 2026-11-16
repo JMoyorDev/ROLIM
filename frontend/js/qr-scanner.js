@@ -36,10 +36,10 @@
     const sessionEndpoint = options.sessionEndpoint ||
       new URL('session.php', new URL(endpoint, window.location.href)).toString();
     container.innerHTML =
-      '<div class="rolim-scanner-controls grid gap-3">' +
-        '<button type="button" class="rolim-scanner-toggle w-fit rounded-md bg-forest px-4 py-2 text-sm font-bold text-white">Start camera</button>' +
-        '<p class="rolim-scanner-status text-sm text-slate-600" role="status" aria-live="polite">Ready to scan a return label.</p>' +
-        '<div class="rolim-scanner-reader overflow-hidden rounded-md"></div>' +
+      '<div class="rolim-scanner-controls">' +
+        '<button type="button" class="rolim-scanner-toggle">Start camera</button>' +
+        '<p class="rolim-scanner-status" role="status" aria-live="polite">Ready to scan a return label.</p>' +
+        '<div class="rolim-scanner-reader"></div>' +
       '</div>';
 
     const toggleButton = container.querySelector('.rolim-scanner-toggle');

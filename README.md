@@ -1,11 +1,11 @@
 # ROLIM — Robotics Lab Inventory Management System
 
-**ROLIM** is a local-network web application built on **XAMPP (Apache, MySQL, PHP)** and **HTML5/Tailwind CSS/JavaScript** to streamline robotics lab equipment tracking, QR labeling, and student bookings.
+**ROLIM** is a local-network web application built on **XAMPP (Apache, MySQL, PHP)** and **HTML5, locally hosted CSS, and JavaScript** to streamline robotics lab equipment tracking, QR labeling, and student bookings.
 
 ## Key Features
-* **Admin Panel:** Track available equipment counts by category (`Sensors`, `Microcontrollers`, `Actuators`, `Power`), filter inventory, upload new hardware with photos, and delete equipment or empty categories.
+* **Admin Panel:** Work from a checkout register that prioritizes handoffs, filter by booking state, track physical stock by category (`Sensors`, `Microcontrollers`, `Actuators`, `Power`), and manage equipment and empty categories.
 * **Smart QR Code Generator:** Assigns a distinct category-prefixed QR ID to each physical item and exports downloadable `.png` and `.jpg` QR labels.
-* **Student Booking Portal:** Allows students to browse lab hardware, check live availability status, and book equipment online.
+* **Student Equipment Register:** Lets students search by item, category, ID, or location, compare units ready to book with units physically in the lab, sort by availability, and book equipment online.
 * **QR Return Scanner:** Built-in camera scanner for quick check-in and automatic stock updates.
 * **Booking Tracker:** Shows administrators borrower identity, department, individual item, and booking status.
 
@@ -67,8 +67,8 @@ Current API behavior: `equipment.php` returns per-item QR records in each equipm
 
 ## QR labels and returns
 
-The admin page loads the QRCode.js and html5-qrcode browser libraries and connects them to the modules in `frontend/js/`. Use **Generate / Download QR** for a manual label or **Generate QR** on an inventory card to prefill the equipment. Labels encode the equipment `qr_id` (for example, `SN0001`), not the internal database row ID; PNG and JPG downloads are supported. Category IDs include `OT` for equipment in the `Other` category.
+The admin page loads the QRCode.js and html5-qrcode browser libraries and connects them to the modules in `frontend/js/`. Use **Generate / download QR** for a manual label or **Item QR** on an inventory row to prefill the equipment. Labels encode the equipment `qr_id` (for example, `SN0001`), not the internal database row ID; PNG and JPG downloads are supported. Category IDs include `OT` for equipment in the `Other` category.
 
-The admin page loads the QRCode.js and html5-qrcode browser libraries and connects them to the modules in `frontend/js/`. The QR generator presents each physical unit with its unique QR ID. Use **Generate / Download QR** for a manual label or **Generate item QR** on an inventory card to prefill an item. PNG and JPG downloads are supported.
+The admin page loads the QRCode.js and html5-qrcode browser libraries and connects them to the modules in `frontend/js/`. The QR generator presents each physical unit with its unique QR ID. Use **Generate / download QR** for a manual label or **Item QR** on an inventory row to prefill an item. PNG and JPG downloads are supported.
 
 Use **Scan Return QR** to start the camera. A scanned label posts its unique `qr_id` to `backend/api/return.php`, which returns that specific item and updates available stock. Closing the scanner stops the camera. Camera access requires HTTPS or `localhost`; use HTTPS when scanning from another device on the lab network.
