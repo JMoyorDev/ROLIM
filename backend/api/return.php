@@ -19,8 +19,6 @@ if ($hasBookingId === $hasQrId) {
 
 $bookingId = null;
 $qrId = null;
-$unitId = null;
-$unitIsBooked = false;
 if ($hasBookingId) {
     $bookingId = filter_var(
         $data['booking_id'],
@@ -40,6 +38,8 @@ if ($hasBookingId) {
 try {
     $pdo->beginTransaction();
 
+    $unitId = null;
+    $unitStatus = null;
     if ($bookingId !== null) {
         $findEquipment = $pdo->prepare('SELECT equipment_id FROM bookings WHERE id = :id');
         $findEquipment->execute(['id' => $bookingId]);
@@ -49,14 +49,14 @@ try {
             json_response(['error' => 'Booking not found.'], 404);
         }
     } else {
-        $findEquipment = $pdo->prepare(
+        $findUnit = $pdo->prepare(
             'SELECT id, equipment_id, status FROM equipment_units WHERE qr_id = :qr_id'
         );
-        $findEquipment->execute(['qr_id' => $qrId]);
-        $unit = $findEquipment->fetch();
+        $findUnit->execute(['qr_id' => $qrId]);
+        $unit = $findUnit->fetch();
         if ($unit) {
             $unitId = (int) $unit['id'];
-            $unitIsBooked = $unit['status'] === 'Booked';
+            $unitStatus = $unit['status'];
             $equipmentId = (int) $unit['equipment_id'];
         } else {
             $findEquipment = $pdo->prepare('SELECT id FROM equipment WHERE qr_id = :qr_id');
@@ -79,7 +79,6 @@ try {
         json_response(['error' => 'Equipment not found.'], 404);
     }
 
-    $booking = null;
     if ($bookingId !== null) {
         $findBooking = $pdo->prepare(
             'SELECT id, equipment_id, equipment_unit_id, status FROM bookings
@@ -92,35 +91,51 @@ try {
     } elseif ($unitId !== null) {
         $findBooking = $pdo->prepare(
             "SELECT id, equipment_id, equipment_unit_id, status FROM bookings
-             WHERE equipment_unit_id = :unit_id AND status = 'Booked'
-             ORDER BY booked_at, id LIMIT 1 FOR UPDATE"
+             WHERE equipment_unit_id = :unit_id AND status = 'Collected'
+             ORDER BY collected_at, id LIMIT 1 FOR UPDATE"
         );
         $findBooking->execute(['unit_id' => $unitId]);
         $booking = $findBooking->fetch();
-        if (!$booking) {
+        if (!$booking && $unitStatus === 'Collected') {
             $findBooking = $pdo->prepare(
                 "SELECT id, equipment_id, equipment_unit_id, status FROM bookings
-                 WHERE equipment_id = :equipment_id AND equipment_unit_id IS NULL AND status = 'Booked'
-                 ORDER BY booked_at, id LIMIT 1 FOR UPDATE"
+                 WHERE equipment_id = :equipment_id AND equipment_unit_id IS NULL AND status = 'Collected'
+                 ORDER BY collected_at, id LIMIT 1 FOR UPDATE"
             );
             $findBooking->execute(['equipment_id' => $equipmentId]);
         }
     } else {
         $findBooking = $pdo->prepare(
             "SELECT id, equipment_id, equipment_unit_id, status FROM bookings
-             WHERE equipment_id = :equipment_id AND status = 'Booked'
-             ORDER BY booked_at, id LIMIT 1 FOR UPDATE"
+             WHERE equipment_id = :equipment_id AND status = 'Collected'
+             ORDER BY collected_at, id LIMIT 1 FOR UPDATE"
         );
         $findBooking->execute(['equipment_id' => $equipmentId]);
     }
-    if (!$booking) {
+    if (!isset($booking) || !$booking) {
         $booking = $findBooking->fetch();
     }
     if (!$booking) {
+        if ($unitId !== null && $unitStatus === 'Booked') {
+            $findPendingBooking = $pdo->prepare(
+                "SELECT id FROM bookings
+                 WHERE equipment_unit_id = :unit_id AND status = 'Booked'
+                 ORDER BY booked_at, id LIMIT 1 FOR UPDATE"
+            );
+            $findPendingBooking->execute(['unit_id' => $unitId]);
+            if ($findPendingBooking->fetchColumn() !== false) {
+                $pdo->rollBack();
+                json_response(['error' => 'This item has not been marked as collected yet.'], 409);
+            }
+        }
         $pdo->rollBack();
-        json_response(['error' => 'No active booking was found for this return.'], 409);
+        json_response(['error' => 'No collected booking was found for this return.'], 409);
     }
-    if ($booking['status'] !== 'Booked') {
+    if ($booking['status'] === 'Booked') {
+        $pdo->rollBack();
+        json_response(['error' => 'This item has not been marked as collected yet.'], 409);
+    }
+    if ($booking['status'] !== 'Collected') {
         $pdo->rollBack();
         json_response(['error' => 'This booking has already been returned.'], 409);
     }
@@ -131,21 +146,11 @@ try {
 
     $returnedUnitId = $booking['equipment_unit_id'] !== null
         ? (int) $booking['equipment_unit_id']
-        : ($unitIsBooked ? $unitId : null);
-    if ($returnedUnitId === null) {
-        $findBookedUnit = $pdo->prepare(
-            "SELECT id FROM equipment_units
-             WHERE equipment_id = :equipment_id AND status = 'Booked'
-             ORDER BY id LIMIT 1 FOR UPDATE"
-        );
-        $findBookedUnit->execute(['equipment_id' => $equipmentId]);
-        $candidateUnitId = $findBookedUnit->fetchColumn();
-        $returnedUnitId = $candidateUnitId === false ? null : (int) $candidateUnitId;
-    }
+        : ($unitStatus === 'Collected' ? $unitId : null);
     if ($returnedUnitId !== null) {
         $updateUnit = $pdo->prepare(
             "UPDATE equipment_units SET status = 'Available'
-             WHERE id = :id AND equipment_id = :equipment_id AND status = 'Booked'"
+             WHERE id = :id AND equipment_id = :equipment_id AND status = 'Collected'"
         );
         $updateUnit->execute([
             'id' => $returnedUnitId,
@@ -158,7 +163,7 @@ try {
 
     $updateBooking = $pdo->prepare(
         "UPDATE bookings SET status = 'Returned', returned_at = CURRENT_TIMESTAMP
-         WHERE id = :id AND status = 'Booked'"
+         WHERE id = :id AND status = 'Collected'"
     );
     $updateBooking->execute(['id' => $booking['id']]);
     if ($updateBooking->rowCount() !== 1) {

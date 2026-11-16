@@ -49,7 +49,7 @@
     </section>
 
     <section class="py-7 sm:py-9" aria-labelledby="stock-heading">
-      <div class="flex flex-wrap items-center justify-between gap-2"><p id="stock-heading" class="font-mono text-xs font-medium tracking-[.12em] text-slate-600">STOCK SNAPSHOT</p><p class="text-xs text-slate-600 sm:text-sm">Available units <span class="px-2 text-slate-300">/</span>Live from inventory API</p></div>
+      <div class="flex flex-wrap items-center justify-between gap-2"><p id="stock-heading" class="font-mono text-xs font-medium tracking-[.12em] text-slate-600">STOCK SNAPSHOT</p><p class="text-xs text-slate-600 sm:text-sm">Units physically in the lab <span class="px-2 text-slate-300">/</span>Collected items are not counted</p></div>
       <div id="admin-summary" class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5"></div>
     </section>
 
@@ -83,13 +83,13 @@
     <section id="booking-tracker" class="mt-12 scroll-mt-24" aria-labelledby="booking-heading">
       <div class="flex flex-wrap items-end justify-between gap-3">
         <div><p class="font-mono text-xs font-medium tracking-[.12em] text-slate-600">STUDENT CHECKOUTS</p><h2 id="booking-heading" class="mt-2 font-display text-3xl font-extrabold tracking-[-.045em] sm:text-4xl">Booking tracker</h2></div>
-        <p class="text-sm text-slate-600">Borrower details and individual items · refreshes with inventory</p>
+        <p class="text-sm text-slate-600">Mark items collected when they physically leave the lab; mark them returned on check-in.</p>
       </div>
       <div id="booking-status" class="py-3 text-sm text-slate-600" role="status" aria-live="polite"></div>
       <div class="overflow-x-auto rounded-lg border border-slate-200 bg-white">
         <table class="min-w-[920px] w-full border-collapse text-left text-sm">
           <thead class="bg-[#edf2eb] text-xs uppercase tracking-wide text-slate-600">
-            <tr><th class="px-4 py-3">Student</th><th class="px-4 py-3">ID / department</th><th class="px-4 py-3">Equipment</th><th class="px-4 py-3">Qty</th><th class="px-4 py-3">Item QR</th><th class="px-4 py-3">Status</th><th class="px-4 py-3">Booked / returned</th></tr>
+            <tr><th class="px-4 py-3">Student</th><th class="px-4 py-3">ID / department</th><th class="px-4 py-3">Equipment</th><th class="px-4 py-3">Qty</th><th class="px-4 py-3">Item QR</th><th class="px-4 py-3">Status</th><th class="px-4 py-3">Booked / collected / returned</th><th class="px-4 py-3">Action</th></tr>
           </thead>
           <tbody id="booking-rows" class="divide-y divide-slate-100"></tbody>
         </table>

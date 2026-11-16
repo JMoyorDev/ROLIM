@@ -1,6 +1,6 @@
 import {
-  addEquipment, bookEquipment, deleteCategory as deleteCategoryRequest,
-  deleteEquipment as deleteEquipmentRequest, getBookings, getInventory, getSession
+  addEquipment, bookEquipment, collectBooking, deleteCategory as deleteCategoryRequest,
+  deleteEquipment as deleteEquipmentRequest, getBookings, getInventory, getSession, returnBooking
 } from "./api.js";
 import "./qr-generator.js";
 import "./qr-scanner.js";
@@ -96,7 +96,7 @@ function imageMarkup(item, className = "h-full w-full object-cover") {
 }
 
 function studentCard(item) {
-  const available = getAvailable(item);
+  const available = Number(item.bookable_qty ?? getAvailable(item));
   const category = getCategory(item);
   return `<article class="group overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-card">
     <div class="relative h-44 overflow-hidden bg-[#e7eee5] sm:h-48">
@@ -196,16 +196,29 @@ function formatBookingDate(value) {
 
 function renderBookings(bookings) {
   const rows = document.getElementById("booking-rows");
-  rows.innerHTML = bookings.map((booking) => `
+  rows.innerHTML = bookings.map((booking) => {
+    const statusClass = booking.status === "Booked"
+      ? "bg-amber-50 text-amber-800"
+      : booking.status === "Collected"
+        ? "bg-blue-50 text-blue-800"
+        : "bg-emerald-50 text-emerald-800";
+    const action = booking.status === "Booked"
+      ? `<button type="button" data-collect-booking="${booking.id}" class="rounded-md bg-forest px-3 py-2 text-xs font-bold text-white hover:bg-emerald-950">Mark collected</button>`
+      : booking.status === "Collected"
+        ? `<button type="button" data-return-booking="${booking.id}" class="rounded-md border border-forest/20 px-3 py-2 text-xs font-bold text-forest hover:bg-[#edf2eb]">Mark returned</button>`
+        : "—";
+    return `
     <tr>
       <td class="px-4 py-3 font-semibold text-ink">${escapeHtml(booking.student_name || "Unknown student")}</td>
       <td class="px-4 py-3 text-slate-600"><span class="block font-mono text-xs">${escapeHtml(booking.student_id || "—")}</span><span class="block text-xs">${escapeHtml(booking.department || "Department not recorded")}</span></td>
       <td class="px-4 py-3"><span class="block font-semibold">${escapeHtml(booking.equipment_name)}</span><span class="text-xs text-slate-600">${escapeHtml(booking.category)}</span></td>
       <td class="px-4 py-3">1</td>
       <td class="px-4 py-3 font-mono text-xs">${escapeHtml(booking.qr_id || "—")}</td>
-      <td class="px-4 py-3"><span class="rounded-full px-2.5 py-1 text-xs font-semibold ${booking.status === "Booked" ? "bg-amber-50 text-amber-800" : "bg-emerald-50 text-emerald-800"}">${escapeHtml(booking.status)}</span></td>
-      <td class="px-4 py-3 text-xs text-slate-600"><span class="block">${escapeHtml(formatBookingDate(booking.booked_at))}</span><span class="block">${booking.returned_at ? `Returned ${escapeHtml(formatBookingDate(booking.returned_at))}` : ""}</span></td>
-    </tr>`).join("");
+      <td class="px-4 py-3"><span class="rounded-full px-2.5 py-1 text-xs font-semibold ${statusClass}">${escapeHtml(booking.status)}</span></td>
+      <td class="px-4 py-3 text-xs text-slate-600"><span class="block">Booked ${escapeHtml(formatBookingDate(booking.booked_at))}</span><span class="block">${booking.collected_at ? `Collected ${escapeHtml(formatBookingDate(booking.collected_at))}` : ""}</span><span class="block">${booking.returned_at ? `Returned ${escapeHtml(formatBookingDate(booking.returned_at))}` : ""}</span></td>
+      <td class="px-4 py-3">${action}</td>
+    </tr>`;
+  }).join("");
   document.getElementById("booking-empty").classList.toggle("hidden", bookings.length !== 0);
 }
 
@@ -262,6 +275,27 @@ async function loadBookings() {
     console.error("Could not load student bookings.", error);
     status.textContent = error.message;
     status.className = "py-3 text-sm text-red-700";
+  }
+}
+
+async function updateBookingStatus(bookingId, action) {
+  const isCollecting = action === "collect";
+  const confirmation = isCollecting
+    ? "Confirm that the student has physically taken this item out of the lab?"
+    : "Confirm that this item has physically been returned to the lab?";
+  if (!window.confirm(confirmation)) return;
+  try {
+    if (isCollecting) {
+      await collectBooking(bookingId);
+      toast("Item marked collected; in-lab stock decreased.");
+    } else {
+      await returnBooking(bookingId);
+      toast("Item marked returned; in-lab stock increased.");
+    }
+    await Promise.all([loadEquipment({ silent: true }), loadBookings()]);
+  } catch (error) {
+    console.error(`Could not mark booking ${bookingId} as ${action === "collect" ? "collected" : "returned"}.`, error);
+    toast(error.message, true);
   }
 }
 
@@ -382,7 +416,7 @@ async function handleAddEquipment(event) {
 
 async function handleDeleteEquipment(equipmentId) {
   const item = equipment.find((candidate) => String(getEquipmentId(candidate)) === equipmentId);
-  if (!item || !window.confirm(`Delete "${getName(item)}"? Equipment with any booking history cannot be deleted.`)) {
+  if (!item || !window.confirm(`Delete "${getName(item)}"? Its returned booking history will also be deleted. Equipment with items not yet returned cannot be deleted.`)) {
     return;
   }
   try {
@@ -449,6 +483,15 @@ function startAdminPage() {
   document.getElementById("admin-category-list").addEventListener("click", (event) => {
     const button = event.target.closest("[data-delete-category]");
     if (button && !button.disabled) handleDeleteCategory(button.dataset.deleteCategory);
+  });
+  document.getElementById("booking-rows").addEventListener("click", (event) => {
+    const collectButton = event.target.closest("[data-collect-booking]");
+    if (collectButton) {
+      updateBookingStatus(collectButton.dataset.collectBooking, "collect");
+      return;
+    }
+    const returnButton = event.target.closest("[data-return-booking]");
+    if (returnButton) updateBookingStatus(returnButton.dataset.returnBooking, "return");
   });
   document.querySelectorAll('[data-qr-action="scan"]').forEach((button) => {
     button.addEventListener("click", openQrScanner);

@@ -1,6 +1,8 @@
 const EQUIPMENT_ENDPOINT = "../backend/api/equipment.php";
 const BOOKING_ENDPOINT = "../backend/api/book.php";
 const BOOKINGS_ENDPOINT = "../backend/api/bookings.php";
+const CHECKOUT_ENDPOINT = "../backend/api/checkout.php";
+const RETURN_ENDPOINT = "../backend/api/return.php";
 const LOGIN_ENDPOINT = "../backend/api/login.php";
 const SESSION_ENDPOINT = "../backend/api/session.php";
 const LOGOUT_ENDPOINT = "../backend/api/logout.php";
@@ -123,6 +125,22 @@ export async function getBookings() {
     throw new Error("The bookings API response must contain a bookings array.");
   }
   return result.bookings;
+}
+
+export async function collectBooking(booking_id) {
+  return requestJson(CHECKOUT_ENDPOINT, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ booking_id })
+  });
+}
+
+export async function returnBooking(booking_id) {
+  return requestJson(RETURN_ENDPOINT, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ booking_id })
+  });
 }
 
 export async function getSession() {

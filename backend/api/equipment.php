@@ -68,6 +68,10 @@ if ($method === 'GET') {
         $item['total_qty'] = (int) $item['total_qty'];
         $item['available_qty'] = (int) $item['available_qty'];
         $item['units'] = $unitsByEquipment[$item['id']] ?? [];
+        $item['bookable_qty'] = count(array_filter(
+            $item['units'],
+            static fn (array $unit): bool => $unit['status'] === 'Available'
+        ));
     }
     unset($item);
 
@@ -287,14 +291,17 @@ if ($method === 'DELETE') {
             }
 
             $bookingStatement = $pdo->prepare(
-                'SELECT COUNT(*) FROM bookings WHERE equipment_id = :equipment_id'
+                "SELECT COUNT(*) FROM bookings
+                 WHERE equipment_id = :equipment_id AND status <> 'Returned'"
             );
             $bookingStatement->execute(['equipment_id' => $equipmentId]);
             if ((int) $bookingStatement->fetchColumn() > 0) {
                 $pdo->rollBack();
-                json_response(['error' => 'Equipment with booking history cannot be deleted.'], 409);
+                json_response(['error' => 'Equipment with items not yet returned cannot be deleted.'], 409);
             }
 
+            $deleteBookings = $pdo->prepare('DELETE FROM bookings WHERE equipment_id = :equipment_id');
+            $deleteBookings->execute(['equipment_id' => $equipmentId]);
             $deleteUnits = $pdo->prepare('DELETE FROM equipment_units WHERE equipment_id = :equipment_id');
             $deleteUnits->execute(['equipment_id' => $equipmentId]);
             $deleteEquipment = $pdo->prepare('DELETE FROM equipment WHERE id = :id');

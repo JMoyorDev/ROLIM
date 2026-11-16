@@ -59,11 +59,6 @@ try {
         throw new RuntimeException('Equipment unit status changed while booking.');
     }
 
-    $update = $pdo->prepare(
-        'UPDATE equipment SET available_qty = available_qty - 1 WHERE id = :id'
-    );
-    $update->execute(['id' => $equipmentId]);
-
     $insert = $pdo->prepare(
         'INSERT INTO bookings (equipment_id, equipment_unit_id, user_id, student_name, student_id, department)
          VALUES (:equipment_id, :equipment_unit_id, :user_id, :student_name, :student_id, :department)'
@@ -77,7 +72,7 @@ try {
         'department' => $user['department'] ?? null,
     ]);
     $bookingId = (int) $pdo->lastInsertId();
-    $availableQty = (int) $equipment['available_qty'] - 1;
+    $availableQty = (int) $equipment['available_qty'];
     $pdo->commit();
 } catch (Throwable $exception) {
     if ($pdo->inTransaction()) {
@@ -88,7 +83,7 @@ try {
 }
 
 json_response([
-    'message' => 'Equipment booked.',
+    'message' => 'Equipment booked. It will be marked collected when the student takes it from the lab.',
     'booking' => [
         'id' => $bookingId,
         'equipment_id' => (int) $equipmentId,

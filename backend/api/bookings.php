@@ -12,7 +12,7 @@ require_role('admin');
 $statement = $pdo->query(
     'SELECT b.id, b.student_name, b.student_id,
             COALESCE(b.department, u.department) AS department,
-            b.status, b.booked_at, b.returned_at,
+            b.status, b.booked_at, b.collected_at, b.returned_at,
             e.name AS equipment_name, e.category,
             COALESCE(eu.qr_id, e.qr_id) AS qr_id
      FROM bookings b
