@@ -12,7 +12,7 @@ function hideMessage(element) {
 }
 
 function dashboardFor(role) {
-  return role === "admin" ? "admin.html" : "index.html";
+  return role === "admin" ? "admin.html" : "equipment.html";
 }
 
 async function initializeLogin() {
@@ -89,7 +89,7 @@ async function initializeLogin() {
         department: registerForm.elements.department.value.trim()
       });
       showMessage(document.getElementById("register-message"), result.message || "Account created.");
-      window.location.assign("index.html");
+      window.location.assign("equipment.html");
     } catch (error) {
       showMessage(document.getElementById("register-message"), error.message, true);
     } finally {
@@ -133,7 +133,7 @@ async function initializeSetup() {
       });
       showMessage(message, result.message);
       form.reset();
-      window.setTimeout(() => window.location.assign("login.html"), 1200);
+      window.setTimeout(() => window.location.assign("index.html"), 1200);
     } catch (error) {
       showMessage(message, error.message, true);
     } finally {
@@ -151,20 +151,20 @@ async function initializeAdminSession() {
   try {
     const session = await getSession();
     if (!session.authenticated || session.user.role !== "admin") {
-      window.location.replace(session.authenticated ? "index.html" : "login.html");
+      window.location.replace(session.authenticated ? "equipment.html" : "index.html");
       return;
     }
     name.textContent = session.user.full_name;
   } catch (error) {
     console.error("Could not verify the ROLIM session.", error);
-    window.location.replace("login.html");
+    window.location.replace("index.html");
   }
 
   button.addEventListener("click", async () => {
     button.disabled = true;
     try {
       await logout();
-      window.location.replace("login.html");
+      window.location.replace("index.html");
     } catch (error) {
       console.error("Could not sign out of ROLIM.", error);
       button.disabled = false;
@@ -187,7 +187,7 @@ async function initializeStudentSession() {
       return;
     }
     if (!session.authenticated) {
-      window.location.replace("login.html");
+      window.location.replace("index.html");
       return;
     }
     profileName.textContent = session.user.full_name || session.user.student_name;
@@ -198,7 +198,7 @@ async function initializeStudentSession() {
     logoutButton.hidden = false;
   } catch (error) {
     console.error("Could not verify the ROLIM student session.", error);
-    window.location.replace("login.html");
+    window.location.replace("index.html");
   }
 
   logoutButton.addEventListener("click", async () => {

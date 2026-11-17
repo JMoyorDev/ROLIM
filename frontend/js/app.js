@@ -161,7 +161,7 @@ function renderStudent() {
       const session = await getSession();
       if (!session.authenticated || session.user.role !== "student") {
         toast("Sign in with a student account to book equipment.", true);
-        window.location.assign("login.html");
+        window.location.assign("index.html");
         return;
       }
       document.getElementById("booking-equipment-id").value = getEquipmentId(item);

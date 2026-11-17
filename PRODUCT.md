@@ -25,7 +25,7 @@ Students and administrators use the web application from the lab's local network
 
 ## Capabilities and Constraints
 
-- Students browse equipment and reserve one available physical unit per booking.
+- Students sign in before browsing equipment and reserving one available physical unit per booking.
 - Administrators manage equipment and categories, record collection and return, and track bookings.
 - Booking, collection, and return are distinct states; in-lab stock reflects physical custody.
 - The application uses PHP, Apache, and MySQL through XAMPP and is served same-origin with its API.
@@ -34,7 +34,7 @@ Students and administrators use the web application from the lab's local network
 ## Evidence on Hand
 
 - `README.md` documents the current product, API, local deployment, and QR workflows.
-- `frontend/index.html`, `frontend/login.html`, and `frontend/admin.html` contain the student, authentication, and administrator interfaces.
+- `frontend/index.html`, `frontend/equipment.html`, and `frontend/admin.html` contain the sign-in landing page, authenticated student register, and administrator interfaces.
 - No testimonials, customer claims, or external outcome evidence are documented; do not invent them.
 
 ## Product Principles

@@ -5,7 +5,7 @@
 ## Key Features
 * **Admin Panel:** Work from a checkout register that prioritizes handoffs, filter by booking state, track physical stock by category (`Sensors`, `Microcontrollers`, `Actuators`, `Power`), and manage equipment and empty categories.
 * **Smart QR Code Generator:** Assigns a distinct category-prefixed QR ID to each physical item and exports downloadable `.png` and `.jpg` QR labels.
-* **Student Equipment Register:** Lets students search by item, category, ID, or location, compare units ready to book with units physically in the lab, sort by availability, and book equipment online.
+* **Student Equipment Register:** After signing in, students can search by item, category, ID, or location, compare units ready to book with units physically in the lab, sort by availability, and book equipment online.
 * **QR Return Scanner:** Built-in camera scanner for quick check-in and automatic stock updates.
 * **Booking Tracker:** Shows administrators borrower identity, department, individual item, and booking status.
 
@@ -17,7 +17,7 @@ The PDO connection in [`backend/config/db.php`](backend/config/db.php) defaults 
 
 All endpoints return JSON and use `http://localhost/rolim/backend/api/` as their base path. Admin and student accounts are separate roles in the same `users` table. Students can register through the frontend or `POST register.php`; registration always creates a student. The one-time `setup.html` page creates the first admin account through `POST setup.php`; the endpoint disables setup after an admin is created.
 
-`POST login.php` and `POST register.php` accept JSON and set a server-side PHP session in an `HttpOnly`, `SameSite=Lax` cookie scoped to the application root so both frontend pages and API requests share the session. Sign-in accepts either username or email plus password. The first administrator chooses a username, email, and password during setup; ROLIM does not seed default credentials. Use the same origin for the frontend and API, serve the site over HTTPS on shared networks, and do not store credentials or session IDs in local storage. Browsers send the session cookie automatically for same-origin requests. First call `GET session.php`; it returns `{ "authenticated": true|false, "user": ..., "csrf_token": "..." }`. Include that token in the `X-CSRF-Token` header on every state-changing request, including POST and DELETE operations for login, registration, admin setup, booking, equipment creation/deletion, category deletion, returns, and logout. The frontend API module handles the session cookie and CSRF header. Login and registration return safe user fields (`id`, `username`, `email`, `role`, `full_name`, `student_name`, `student_id`, `department`). Student passwords must be 8–72 bytes; the first admin password must be 12–72 bytes. Example student registration:
+`POST login.php` and `POST register.php` accept JSON and set a server-side PHP session in an `HttpOnly`, `SameSite=Lax` cookie scoped to the application root so both frontend pages and API requests share the session. Students can sign in with their student ID or email; lab managers can sign in with their username or email. The first administrator chooses a username, email, and password during setup; ROLIM does not seed default credentials. Use the same origin for the frontend and API, serve the site over HTTPS on shared networks, and do not store credentials or session IDs in local storage. Browsers send the session cookie automatically for same-origin requests. First call `GET session.php`; it returns `{ "authenticated": true|false, "user": ..., "csrf_token": "..." }`. Include that token in the `X-CSRF-Token` header on every state-changing request, including POST and DELETE operations for login, registration, admin setup, booking, equipment creation/deletion, category deletion, returns, and logout. The frontend API module handles the session cookie and CSRF header. Login and registration return safe user fields (`id`, `username`, `email`, `role`, `full_name`, `student_name`, `student_id`, `department`). Student passwords must be 8–72 bytes; the first admin password must be 12–72 bytes. Example student registration:
 
 ```json
 {
@@ -36,7 +36,7 @@ Authentication endpoints and request formats:
 * `POST register.php` — `email`, `password`, `student_name`, `student_id`, and `department`; creates a student account and signs it in.
 * `GET setup.php` — returns whether initial admin setup is still available.
 * `POST setup.php` — `full_name`, `username`, `email`, and `password`; creates the first admin only.
-* `POST login.php` — `identifier` (username or email) and `password`; signs in either role.
+* `POST login.php` — `identifier` (student ID or email for students; username or email for lab managers) and `password`; signs in either role.
 * `GET session.php` — no request body; returns the current session user or `authenticated: false`.
 * `POST logout.php` — no request body; clears the session.
 

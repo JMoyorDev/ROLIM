@@ -7,11 +7,11 @@ $user = $_SESSION['user'] ?? null;
 $basePath = rolimBasePath();
 header('Cache-Control: no-store');
 if (!$user) {
-    header('Location: ' . $basePath . '/frontend/login.html');
+    header('Location: ' . $basePath . '/frontend/index.html');
     exit;
 }
 if (($user['role'] ?? '') !== 'admin') {
-    header('Location: ' . $basePath . '/frontend/index.html');
+    header('Location: ' . $basePath . '/frontend/equipment.html');
     exit;
 }
 

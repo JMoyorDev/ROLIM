@@ -19,22 +19,23 @@ $password = isset($data['password']) && is_string($data['password'])
     : '';
 
 if ($identifier === '' || strlen($identifier) > 254 || $password === '') {
-    json_response(['error' => 'A username or email and password are required.'], 400);
+    json_response(['error' => 'A student ID, username, or email and password are required.'], 400);
 }
 
 $statement = $pdo->prepare(
     'SELECT id, username, email, password_hash, role, full_name, student_name, student_id, department
      FROM users
-     WHERE email = :email_identifier OR username = :username_identifier
+     WHERE email = :email_identifier OR username = :username_identifier OR student_id = :student_id_identifier
      LIMIT 1'
 );
 $statement->execute([
     'email_identifier' => $identifier,
     'username_identifier' => $identifier,
+    'student_id_identifier' => $identifier,
 ]);
 $account = $statement->fetch();
 if (!$account || !password_verify($password, $account['password_hash'])) {
-    json_response(['error' => 'Username, email, or password is incorrect.'], 401);
+    json_response(['error' => 'Student ID, username, email, or password is incorrect.'], 401);
 }
 
 session_regenerate_id(true);
