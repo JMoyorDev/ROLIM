@@ -15,6 +15,8 @@ let studentSort = "name";
 let adminFilter = ALL_EQUIPMENT;
 let bookingFilter = "needs-action";
 let bookingRecords = [];
+let equipmentSnapshot = null;
+let bookingSnapshot = null;
 let refreshTimer;
 let qrGenerator = null;
 let qrScanner = null;
@@ -320,7 +322,11 @@ async function loadBookings() {
   const status = document.getElementById("booking-status");
   try {
     const bookings = await getBookings();
-    renderBookings(bookings);
+    const snapshot = JSON.stringify(bookings);
+    if (snapshot !== bookingSnapshot || status.classList.contains("status-line--error")) {
+      renderBookings(bookings);
+      bookingSnapshot = snapshot;
+    }
     status.className = "status-line";
   } catch (error) {
     console.error("Could not load admin bookings.", error);
@@ -408,12 +414,16 @@ async function loadEquipment({ silent = false } = {}) {
   if (!silent) setStatus(page, "Loading equipment…");
   try {
     const inventory = await getInventory();
-    equipment = inventory.equipment;
-    categories = inventory.categories;
-    if (page === "student") renderStudent();
-    else {
-      renderAdmin();
-      syncQrGenerator();
+    const snapshot = JSON.stringify(inventory);
+    if (snapshot !== equipmentSnapshot) {
+      equipment = inventory.equipment;
+      categories = inventory.categories;
+      if (page === "student") renderStudent();
+      else {
+        renderAdmin();
+        syncQrGenerator();
+      }
+      equipmentSnapshot = snapshot;
     }
     setStatus(page, `Showing live inventory · Updated ${new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`);
   } catch (error) {
