@@ -1063,9 +1063,24 @@ button:disabled {
 }
 
 .auth-page {
+  position: relative;
+  isolation: isolate;
   display: grid;
   min-height: 100vh;
   grid-template-rows: auto 1fr auto;
+  background: transparent;
+}
+
+.auth-page::before {
+  position: fixed;
+  z-index: -1;
+  inset: -6px;
+  background:
+    linear-gradient(rgb(241 239 232 / 58%), rgb(241 239 232 / 58%)),
+    url("../sign%20up%20image.jpg") center / cover no-repeat;
+  filter: blur(3px);
+  content: "";
+  pointer-events: none;
 }
 
 .auth-header {
@@ -1128,7 +1143,7 @@ button:disabled {
   margin: 0 auto;
   padding: 28px 32px;
   border: 1px solid var(--rule);
-  background: var(--sheet);
+  background: rgb(252 251 247 / 92%);
 }
 
 .auth-main--landing .auth-panel {

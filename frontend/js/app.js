@@ -7,6 +7,18 @@ import "./qr-scanner.js";
 
 const ALL_EQUIPMENT = "All equipment";
 const REFRESH_INTERVAL = 30000;
+const DEFAULT_IMAGES_BY_NAME = new Map([
+  ["ultrasonic distance sensor", "./ultrasonic%20distance%20sensor.jpg"],
+  ["arduino uno", "./arduino%20uno.jpg"],
+  ["servo motor", "./Servo%20Motor.jpg"],
+  ["rechargeable battery pack", "./battery.jpg"]
+]);
+const DEFAULT_IMAGES_BY_CATEGORY = new Map([
+  ["sensors", "./ultrasonic%20distance%20sensor.jpg"],
+  ["microcontrollers", "./arduino%20uno.jpg"],
+  ["actuators", "./Servo%20Motor.jpg"],
+  ["power", "./battery.jpg"]
+]);
 
 let equipment = [];
 let categories = [];
@@ -56,12 +68,18 @@ function getBookable(item) {
 
 function getImage(item) {
   const image = item.image_url ?? item.image_path ?? item.image ?? item.photo_url ?? item.photo ?? "";
-  if (typeof image !== "string" || !image.trim()) return "";
-  const value = image.trim();
-  if (/^uploads\/[a-z0-9_-]+\.(?:png|jpe?g|webp)$/i.test(value)) return `../backend/${value}`;
-  if (/^(https?:\/\/|\/|\.\/|\.\.\/)/i.test(value)) return value;
-  if (/^data:image\/(?:png|jpeg|webp);base64,/i.test(value)) return value;
-  return "";
+  if (typeof image === "string" && image.trim()) {
+    const value = image.trim();
+    if (/^uploads\/[a-z0-9_-]+\.(?:png|jpe?g|webp)$/i.test(value)) return `../backend/${value}`;
+    if (/^(https?:\/\/|\/|\.\/|\.\.\/)/i.test(value)) return value;
+    if (/^data:image\/(?:png|jpeg|webp);base64,/i.test(value)) return value;
+  }
+
+  const name = String(getName(item)).trim().toLowerCase();
+  const defaultByName = DEFAULT_IMAGES_BY_NAME.get(name);
+  if (defaultByName) return defaultByName;
+  const category = String(item.category ?? "").trim().toLowerCase();
+  return DEFAULT_IMAGES_BY_CATEGORY.get(category) || "";
 }
 
 function getDescription(item) {

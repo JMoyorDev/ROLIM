@@ -6,6 +6,7 @@
 * **Admin Panel:** Work from a checkout register that prioritizes handoffs, filter by booking state, track physical stock by category (`Sensors`, `Microcontrollers`, `Actuators`, `Power`), and manage equipment and empty categories.
 * **Smart QR Code Generator:** Assigns a distinct category-prefixed QR ID to each physical item and exports downloadable `.png` and `.jpg` QR labels.
 * **Student Equipment Register:** After signing in, students can search by item, category, ID, or location, compare units ready to book with units physically in the lab, sort by availability, and book equipment online.
+* **Default Images:** Bundled equipment photos appear when a matching item or category has no uploaded photo; uploaded photos take precedence. Sign-in, student registration, and initial administrator setup use a softly blurred robotics background.
 * **QR Return Scanner:** Built-in camera scanner for quick check-in and automatic stock updates.
 * **Booking Tracker:** Shows administrators borrower identity, department, individual item, and booking status.
 
