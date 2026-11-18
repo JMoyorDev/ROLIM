@@ -523,6 +523,40 @@ function wireCommonInteractions() {
   });
 }
 
+function wireAdminNavigation() {
+  const header = document.querySelector(".site-header");
+  const sections = [...document.querySelectorAll(".site-nav a[href^='#']")]
+    .map((link) => ({ link, section: document.querySelector(link.getAttribute("href")) }))
+    .filter((entry) => entry.section);
+  if (!header || sections.length === 0) return;
+
+  const updateCurrentSection = () => {
+    const activationLine = header.getBoundingClientRect().bottom + 24;
+    const activeSection = sections.reduce((active, entry) => (
+      entry.section.getBoundingClientRect().top <= activationLine ? entry : active
+    ), sections[0]);
+
+    sections.forEach(({ link }) => {
+      if (link === activeSection.link) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    });
+  };
+
+  let updateScheduled = false;
+  const scheduleUpdate = () => {
+    if (updateScheduled) return;
+    updateScheduled = true;
+    window.requestAnimationFrame(() => {
+      updateScheduled = false;
+      updateCurrentSection();
+    });
+  };
+
+  window.addEventListener("scroll", scheduleUpdate, { passive: true });
+  window.addEventListener("resize", scheduleUpdate);
+  updateCurrentSection();
+}
+
 function startStudentPage() {
   document.getElementById("student-search").addEventListener("input", renderStudent);
   document.getElementById("student-sort").addEventListener("change", (event) => {
@@ -538,6 +572,7 @@ function startStudentPage() {
 }
 
 function startAdminPage() {
+  wireAdminNavigation();
   document.getElementById("admin-search").addEventListener("input", renderAdmin);
   document.getElementById("open-add-equipment").addEventListener("click", () => document.getElementById("equipment-modal").showModal());
   document.getElementById("equipment-form").addEventListener("submit", handleAddEquipment);

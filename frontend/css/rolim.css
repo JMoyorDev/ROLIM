@@ -594,6 +594,11 @@ button:disabled {
   margin-bottom: 44px;
 }
 
+#booking-tracker,
+#inventory {
+  scroll-margin-top: 88px;
+}
+
 .section-heading {
   display: flex;
   align-items: end;
@@ -1427,6 +1432,11 @@ button:disabled {
   .site-nav {
     height: 60px;
     gap: 12px;
+  }
+
+  #booking-tracker,
+  #inventory {
+    scroll-margin-top: 80px;
   }
 
   .site-nav a {
