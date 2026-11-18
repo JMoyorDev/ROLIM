@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f1efe8">
+  <title>Checkout register | ROLIM</title>
+  <link rel="stylesheet" href="css/rolim.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body data-page="admin">
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="brand" href="admin.html" aria-label="ROLIM admin dashboard">
+        <span class="brand__name">ROLIM</span>
+        <span class="brand__caption">Robotics lab</span>
+      </a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="#booking-tracker" aria-current="location">Checkouts</a>
+        <a href="#inventory">Inventory</a>
+      </nav>
+      <div class="header-tools">
+        <span id="authenticated-user" class="header-user">Lab manager</span>
+        <button id="logout-button" type="button" class="button button--secondary">Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <header class="page-intro">
+      <div>
+        <h1>Checkout register</h1>
+        <p>Record the physical handoff. A booking reserves an item; only collection and return change the in-lab count.</p>
+      </div>
+    </header>
+
+    <section id="booking-tracker" class="checkout-section" aria-labelledby="booking-heading">
+      <div class="section-heading">
+        <div>
+          <h2 id="booking-heading">Needs action</h2>
+          <p>Mark collection when the item leaves the lab, then mark it returned on check-in.</p>
+        </div>
+        <p id="booking-status" class="status-line" role="status" aria-live="polite"></p>
+      </div>
+      <div id="booking-filters" class="booking-filters" role="group" aria-label="Filter bookings by status"></div>
+      <div class="table-wrap">
+        <table class="booking-table">
+          <thead>
+            <tr>
+              <th scope="col">Student</th>
+              <th scope="col">ID / department</th>
+              <th scope="col">Equipment</th>
+              <th scope="col">Qty</th>
+              <th scope="col">Item QR</th>
+              <th scope="col">Status</th>
+              <th scope="col">Booked / collected / returned</th>
+              <th scope="col">Action</th>
+            </tr>
+          </thead>
+          <tbody id="booking-rows"></tbody>
+        </table>
+      </div>
+      <div id="booking-empty" class="empty-state" hidden>
+        <h2 id="booking-empty-title">No bookings need action</h2>
+        <p id="booking-empty-description">New student requests will appear here.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="stock-heading">
+      <div class="section-heading">
+        <div>
+          <h2 id="stock-heading">Stock in the lab</h2>
+          <p>Physical units currently in the lab. Collected items are not counted.</p>
+        </div>
+      </div>
+      <div id="admin-summary" class="stock-register"></div>
+    </section>
+
+    <section id="inventory" class="inventory-section" aria-labelledby="inventory-heading">
+      <div class="section-heading">
+        <div>
+          <h2 id="inventory-heading">Equipment</h2>
+          <p id="admin-count" class="page-meta">—</p>
+        </div>
+        <button id="open-add-equipment" type="button" class="button button--primary">Add equipment</button>
+      </div>
+      <div class="inventory-controls">
+        <div id="admin-filters" class="filter-set" role="group" aria-label="Filter by category"></div>
+        <label class="search-field">
+          <span class="search-field__icon" aria-hidden="true">
+            <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7">
+              <circle cx="8.5" cy="8.5" r="5.5"></circle><path d="m13 13 4 4"></path>
+            </svg>
+          </span>
+          <span class="sr-only">Search inventory</span>
+          <input id="admin-search" type="search" placeholder="Search inventory" autocomplete="off">
+        </label>
+      </div>
+      <details class="category-manager">
+        <summary>Manage categories</summary>
+        <div class="category-manager__content">
+          <p class="category-manager__hint">A category can be removed only when it contains no equipment.</p>
+          <div id="admin-category-list" class="category-list"></div>
+        </div>
+      </details>
+      <p id="admin-status" class="status-line" role="status" aria-live="polite"></p>
+      <div id="admin-equipment" class="inventory-list" aria-label="Equipment inventory"></div>
+      <div id="admin-empty" class="catalog-empty" hidden>
+        <h2>No equipment found</h2>
+        <p>Try a different search or category.</p>
+      </div>
+    </section>
+
+    <section class="tools-strip" aria-labelledby="qr-tools-heading">
+      <div>
+        <h2 id="qr-tools-heading">Item QR labels</h2>
+        <p>Each physical unit has its own QR label for checkouts and returns.</p>
+      </div>
+      <div class="tools-strip__actions">
+        <button type="button" data-open-qr-generator data-qr-action="generate" class="button button--secondary">Generate / download QR</button>
+        <button type="button" data-qr-action="scan" class="button button--secondary">Scan return QR</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>ROLIM Robotics Lab · © <span data-current-year></span></span>
+    <span>Bookings and physical handoffs are recorded separately.</span>
+  </footer>
+
+  <dialog id="equipment-modal" class="dialog">
+    <form id="equipment-form" class="dialog__body" enctype="multipart/form-data">
+      <button type="button" class="dialog__close" data-close-dialog aria-label="Close add equipment dialog">×</button>
+      <h2>Add equipment</h2>
+      <p class="dialog__description">Add a stock type to the inventory. Individual item QR IDs are assigned when saved.</p>
+      <div class="form-grid">
+        <label class="form-field form-field--wide">Equipment name
+          <input name="name" required maxlength="120" placeholder="e.g. Ultrasonic distance sensor">
+        </label>
+        <label class="form-field">Category
+          <select name="category" required></select>
+        </label>
+        <label class="form-field">Total quantity
+          <input name="total_qty" type="number" min="1" max="99999" step="1" value="1" required>
+        </label>
+        <label class="form-field form-field--wide">Equipment photo <span class="form-field__hint">(PNG/JPG/WebP, max 5 MB)</span>
+          <input name="image" type="file" accept="image/png,image/jpeg,image/webp">
+        </label>
+      </div>
+      <div class="dialog__actions">
+        <button type="submit" class="button button--primary">Add to inventory</button>
+        <button type="button" data-close-dialog class="button button--secondary">Cancel</button>
+      </div>
+      <p class="dialog__note">The backend assigns item QR IDs (for example, SN0001) when it saves the equipment.</p>
+    </form>
+  </dialog>
+
+  <dialog id="qr-scan-modal" class="dialog">
+    <div class="dialog__body">
+      <button type="button" class="dialog__close" data-close-dialog aria-label="Close QR scanner">×</button>
+      <h2>Scan an item return</h2>
+      <p class="dialog__description">Scan the QR label on the physical unit being checked in.</p>
+      <div id="qr-scanner"></div>
+    </div>
+  </dialog>
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script type="module" src="js/auth.js"></script>
+</body>
+</html>

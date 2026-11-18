@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f1efe8">
+  <title>Sign in | ROLIM Robotics Lab</title>
+  <link rel="stylesheet" href="css/rolim.css">
+  <script type="module" src="js/auth.js"></script>
+</head>
+<body class="auth-page" data-page="login">
+  <header class="auth-header">
+    <a class="brand" href="index.html">
+      <span class="brand__name">ROLIM</span>
+      <span class="brand__caption">Robotics lab</span>
+    </a>
+  </header>
+
+  <main class="auth-main auth-main--landing">
+    <section class="auth-intro" aria-labelledby="rolim-intro-heading">
+      <p class="auth-intro__eyebrow">Robotics Lab Inventory Management</p>
+      <h1 id="rolim-intro-heading">The right tools, ready for your next build.</h1>
+      <p>ROLIM helps students find and request robotics lab equipment, while lab managers track inventory, bookings, checkouts, and returns.</p>
+    </section>
+
+    <section class="auth-panel">
+      <form id="login-form" class="auth-form" aria-labelledby="login-heading">
+        <header class="auth-heading">
+          <h2 id="login-heading" tabindex="-1">Sign in to ROLIM</h2>
+          <p>Use your student ID or account details to continue.</p>
+        </header>
+        <label class="form-field" for="login-identifier">Student ID, username, or email
+          <input id="login-identifier" name="identifier" type="text" required autocomplete="username" maxlength="254" placeholder="Student ID, username, or email">
+        </label>
+        <label class="form-field" for="login-password">Password
+          <input id="login-password" name="password" type="password" required autocomplete="current-password" placeholder="Password">
+        </label>
+        <div class="auth-form__actions">
+          <button type="submit" class="button button--primary">Sign in</button>
+          <button id="register-toggle" type="button" class="button button--text">Create a student account</button>
+        </div>
+        <p id="login-message" class="form-message" role="status" aria-live="polite" hidden></p>
+      </form>
+
+      <form id="register-form" class="auth-form" aria-labelledby="register-heading" hidden>
+        <div class="auth-heading">
+          <h2 id="register-heading" tabindex="-1">Create a student account</h2>
+          <p>Register to request equipment from the lab.</p>
+        </div>
+        <label class="form-field">Full name
+          <input name="student_name" required maxlength="120" autocomplete="name" placeholder="Your full name">
+        </label>
+        <label class="form-field">Student ID
+          <input name="student_id" required maxlength="64" placeholder="Your student ID">
+        </label>
+        <label class="form-field">Department
+          <input name="department" required maxlength="120" autocomplete="organization" placeholder="Your department">
+        </label>
+        <label class="form-field">Email
+          <input name="email" type="email" required maxlength="254" autocomplete="email" placeholder="you@example.edu">
+        </label>
+        <label class="form-field">Password <span class="form-field__hint">(at least 8 characters)</span>
+          <input name="password" type="password" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="Create a password">
+        </label>
+        <div class="auth-form__actions">
+          <button type="submit" class="button button--primary">Create student account</button>
+          <button id="login-toggle" type="button" class="button button--text">Already registered? Sign in</button>
+        </div>
+        <p id="register-message" class="form-message" role="status" aria-live="polite" hidden></p>
+      </form>
+
+      <p id="setup-link" class="info-strip" hidden>First time setting up ROLIM? <a href="setup.html">Create the first administrator account</a>.</p>
+      <p id="account-help" class="info-strip"><strong>Account help</strong><br>Students can use their student ID or email; lab managers can use their username or email. ROLIM has no default administrator credentials—contact your lab administrator if you need help.</p>
+    </section>
+  </main>
+
+  <footer class="auth-footer">© <span data-current-year></span> ROLIM Robotics Lab</footer>
+  <script>document.querySelector("[data-current-year]").textContent = new Date().getFullYear();</script>
+</body>
+</html>

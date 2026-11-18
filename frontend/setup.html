@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f1efe8">
+  <title>Initial account setup | ROLIM</title>
+  <link rel="stylesheet" href="css/rolim.css">
+  <script type="module" src="js/auth.js"></script>
+</head>
+<body class="auth-page" data-page="setup">
+  <header class="auth-header">
+    <a class="brand" href="index.html">
+      <span class="brand__name">ROLIM</span>
+      <span class="brand__caption">Robotics lab</span>
+    </a>
+    <a href="index.html">Back to sign in</a>
+  </header>
+
+  <main class="auth-main">
+    <section class="auth-panel" aria-labelledby="setup-heading">
+      <header class="auth-heading">
+        <h1 id="setup-heading">Create the first administrator</h1>
+        <p>This creates the first ROLIM account with administrator access. Initial setup closes after the account is created.</p>
+      </header>
+      <form id="setup-form" class="setup-form">
+        <label class="form-field form-field--wide">Full name
+          <input name="full_name" required maxlength="120" autocomplete="name" placeholder="e.g. Alex Morgan">
+        </label>
+        <label class="form-field">Username
+          <input name="username" required minlength="3" maxlength="50" pattern="[A-Za-z0-9._\-]{3,50}" autocomplete="username" placeholder="alex.morgan">
+        </label>
+        <label class="form-field">Email
+          <input name="email" type="email" required maxlength="254" autocomplete="email" placeholder="alex@example.com">
+        </label>
+        <label class="form-field form-field--wide">Password <span class="form-field__hint">(at least 12 characters)</span>
+          <input name="password" type="password" required minlength="12" autocomplete="new-password" placeholder="Create a strong password">
+        </label>
+        <div class="setup-form__actions">
+          <button type="submit" class="button button--primary">Create administrator</button>
+          <a href="index.html" class="button button--secondary">Back to sign in</a>
+        </div>
+      </form>
+      <p id="setup-message" class="form-message" role="status" aria-live="polite" hidden></p>
+      <p class="auth-switch">Already set up? <a href="index.html">Back to sign in</a></p>
+    </section>
+  </main>
+
+  <footer class="auth-footer">Initial setup is available only until the first administrator is created.</footer>
+</body>
+</html>

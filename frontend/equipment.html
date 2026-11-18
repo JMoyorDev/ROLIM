@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f1efe8">
+  <title>Equipment register | ROLIM</title>
+  <link rel="stylesheet" href="css/rolim.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body data-page="student">
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="brand" href="equipment.html" aria-label="ROLIM equipment register">
+        <span class="brand__name">ROLIM</span>
+        <span class="brand__caption">Robotics lab</span>
+      </a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="equipment.html" aria-current="page">Equipment</a>
+      </nav>
+      <details id="student-profile" class="profile-menu">
+        <summary>
+          <span id="student-profile-name" class="profile-menu__name">Student profile</span>
+          <span aria-hidden="true">⌄</span>
+        </summary>
+        <div class="profile-menu__panel">
+          <p id="student-profile-details" class="profile-menu__details">Loading profile…</p>
+          <a id="student-login-link" href="index.html">Sign in or create student account</a>
+          <button id="student-logout-button" type="button" class="button button--secondary" hidden>Sign out</button>
+        </div>
+      </details>
+    </div>
+  </header>
+
+  <main class="page-shell" id="equipment">
+    <header class="page-intro">
+      <div>
+        <h1>Equipment register</h1>
+        <p>Find an item by name, category, ID, or location. Ready-to-book and in-lab counts are tracked separately.</p>
+      </div>
+      <div class="page-meta">
+        <span><strong id="student-item-count">—</strong> equipment types</span>
+        <span>Live stock</span>
+      </div>
+    </header>
+
+    <section aria-label="Search and filter equipment">
+      <div class="catalog-controls">
+        <div id="student-filters" class="filter-set" role="group" aria-label="Filter by category"></div>
+        <label class="search-field">
+          <span class="search-field__icon" aria-hidden="true">
+            <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7">
+              <circle cx="8.5" cy="8.5" r="5.5"></circle><path d="m13 13 4 4"></path>
+            </svg>
+          </span>
+          <span class="sr-only">Search equipment</span>
+          <input id="student-search" type="search" placeholder="Search equipment" autocomplete="off">
+        </label>
+      </div>
+      <div class="results-line" id="student-results" aria-live="polite"></div>
+      <div class="catalog-controls">
+        <p id="student-status" class="status-line" role="status" aria-live="polite"></p>
+        <label class="sort-control">Sort by
+          <select id="student-sort">
+            <option value="name">Name A–Z</option>
+            <option value="bookable">Most ready to book</option>
+          </select>
+        </label>
+      </div>
+      <div id="student-equipment" class="equipment-list" aria-label="Equipment"></div>
+      <div id="student-empty" class="catalog-empty" hidden>
+        <h2>No equipment found</h2>
+        <p>Try a different search or category.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>ROLIM Robotics Lab · © <span data-current-year></span></span>
+    <a href="index.html">Lab manager sign in</a>
+  </footer>
+
+  <dialog id="booking-modal" class="dialog">
+    <form id="booking-form" class="dialog__body">
+      <button type="button" class="dialog__close" data-close-dialog aria-label="Close booking dialog">×</button>
+      <h2>Book equipment</h2>
+      <p class="dialog__description">Send a request to the lab team. Booking reserves an item; collection is recorded separately.</p>
+      <p id="booking-item-name" class="booking-table__primary"></p>
+      <input id="booking-equipment-id" name="equipment_id" type="hidden">
+      <p id="booking-user" class="profile-menu__details"></p>
+      <div class="dialog__actions">
+        <button class="button button--stamp" type="submit">Submit booking</button>
+        <button class="button button--secondary" type="button" data-close-dialog>Cancel</button>
+      </div>
+    </form>
+  </dialog>
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+  <script type="module" src="js/auth.js"></script>
+</body>
+</html>

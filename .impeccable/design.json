@@ -1,0 +1,276 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-16T14:12:23+10:00",
+  "title": "Design System: ROLIM Tool-Crib Ledger",
+  "extensions": {
+    "colorMeta": {
+      "primary-teal": {
+        "role": "primary",
+        "displayName": "Lab Teal",
+        "canonical": "#345c59",
+        "tonalRamp": ["#000f0d", "#012d2b", "#254d4a", "#466f6c", "#69928f", "#8db8b4", "#b3deda", "#cdf9f5"]
+      },
+      "accent-terracotta": {
+        "role": "secondary",
+        "displayName": "Ledger Terracotta",
+        "canonical": "#d96739",
+        "tonalRamp": ["#1a0400", "#461400", "#772800", "#ab3d00", "#d46335", "#fe895b", "#ffc5af", "#ffe9e1"]
+      },
+      "action-terracotta": {
+        "role": "secondary",
+        "displayName": "Action Terracotta",
+        "canonical": "#a74623",
+        "tonalRamp": ["#1b0300", "#471200", "#792500", "#a54421", "#cd6846", "#f68e6a", "#ffc5b1", "#ffe9e2"]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Warm Paper",
+        "canonical": "#f1efe8",
+        "tonalRamp": ["#0c0b07", "#282621", "#47453f", "#686660", "#8b8983", "#b0aea7", "#d6d4cd", "#f0eee7"]
+      },
+      "sheet": {
+        "role": "neutral",
+        "displayName": "Record Sheet",
+        "canonical": "#fcfbf7",
+        "tonalRamp": ["#0c0b09", "#272623", "#464542", "#676663", "#8a8985", "#afaeaa", "#d5d4d0", "#efeeea"]
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "White",
+        "canonical": "#ffffff",
+        "tonalRamp": ["#0b0b0b", "#262626", "#454545", "#666666", "#898989", "#aeaeae", "#d4d4d4", "#eeeeee"]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Carbon Ink",
+        "canonical": "#222a28",
+        "tonalRamp": ["#060d0b", "#202826", "#3f4745", "#5f6866", "#828c89", "#a6b0ae", "#ccd7d4", "#e7f1ee"]
+      },
+      "muted-ink": {
+        "role": "neutral",
+        "displayName": "Pencil Gray",
+        "canonical": "#596560",
+        "tonalRamp": ["#050d0a", "#1f2925", "#3d4843", "#5d6964", "#808d87", "#a4b2ac", "#cad8d2", "#e4f2ec"]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Ledger Rule",
+        "canonical": "#c9ccc4",
+        "tonalRamp": ["#0a0c07", "#252721", "#44463f", "#656760", "#888a83", "#acafa7", "#d2d6cd", "#edf0e8"]
+      },
+      "rule-strong": {
+        "role": "neutral",
+        "displayName": "Rule Edge",
+        "canonical": "#9da69f",
+        "tonalRamp": ["#070d08", "#212923", "#404741", "#606962", "#838c85", "#a8b1aa", "#ced7d0", "#e8f1ea"]
+      },
+      "teal-pale": {
+        "role": "neutral",
+        "displayName": "Pale Teal",
+        "canonical": "#e4ece8",
+        "tonalRamp": ["#070d0a", "#222825", "#404744", "#616865", "#848b88", "#a8b0ac", "#ced6d2", "#e9f1ed"]
+      },
+      "danger": {
+        "role": "tertiary",
+        "displayName": "Error Red",
+        "canonical": "#a63b32",
+        "tonalRamp": ["#1f0000", "#500002", "#811411", "#a93d34", "#d16256", "#fb887a", "#ffc4bb", "#ffe9e5"]
+      },
+      "danger-pale": {
+        "role": "neutral",
+        "displayName": "Pale Error",
+        "canonical": "#f8e9e5",
+        "tonalRamp": ["#120907", "#2e2421", "#4e423f", "#70635f", "#938682", "#b8aaa7", "#dfd1cd", "#faebe7"]
+      },
+      "success": {
+        "role": "tertiary",
+        "displayName": "Success Green",
+        "canonical": "#356047",
+        "tonalRamp": ["#000f06", "#002f19", "#244f37", "#467157", "#69957a", "#8dbb9e", "#b2e1c4", "#ccfcde"]
+      },
+      "success-pale": {
+        "role": "neutral",
+        "displayName": "Pale Success",
+        "canonical": "#e5eee7",
+        "tonalRamp": ["#070d08", "#222823", "#404742", "#616862", "#838c85", "#a8b0aa", "#ced7d0", "#e8f1ea"]
+      },
+      "focus": {
+        "role": "tertiary",
+        "displayName": "Focus Umber",
+        "canonical": "#a34422",
+        "tonalRamp": ["#1b0300", "#471200", "#792400", "#a44523", "#cc6947", "#f58e6c", "#ffc5b1", "#ffe9e2"]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "IBM Plex Sans Display",
+        "purpose": "Responsive page headings and primary screen titles."
+      },
+      "title": {
+        "displayName": "IBM Plex Sans Section Title",
+        "purpose": "Major register and inventory section headings."
+      },
+      "body": {
+        "displayName": "IBM Plex Sans",
+        "purpose": "Instructions, descriptions, labels, and ordinary interface copy."
+      },
+      "label": {
+        "displayName": "IBM Plex Sans Label",
+        "purpose": "Compact field labels, controls, and table headings."
+      },
+      "data": {
+        "displayName": "IBM Plex Mono",
+        "purpose": "QR IDs, quantities, timestamps, and other aligned operational data."
+      }
+    },
+    "shadows": [
+      {
+        "name": "overlay-menu",
+        "value": "0 8px 20px rgb(34 42 40 / 12%)",
+        "purpose": "Lift the profile menu above the page without adding depth to resting registers."
+      },
+      {
+        "name": "modal",
+        "value": "0 14px 28px rgb(34 42 40 / 22%)",
+        "purpose": "Separate a focused dialog from the dimmed workflow beneath it."
+      },
+      {
+        "name": "toast",
+        "value": "0 8px 18px rgb(34 42 40 / 16%)",
+        "purpose": "Keep transient feedback legible above page content."
+      }
+    ],
+    "motion": [
+      {
+        "name": "control-transition",
+        "value": "140ms ease-out",
+        "purpose": "Quiet color and underline feedback for buttons, navigation, and filter states."
+      },
+      {
+        "name": "ledger-stamp",
+        "value": "900ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Briefly mark the row updated after a custody event; disabled when reduced motion is requested."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "tablet",
+        "value": "850px"
+      },
+      {
+        "name": "mobile",
+        "value": "620px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "A decisive teal action for the main form or inventory operation.",
+      "html": "<button class=\"ds-button-primary\">Add equipment</button>",
+      "css": ".ds-button-primary { min-height: 40px; padding: 8px 13px; border: 1px solid var(--teal); border-radius: 0; background: var(--teal); color: var(--white); font: 700 0.84rem/1.2 \"IBM Plex Sans\", sans-serif; cursor: pointer; transition: background-color 140ms ease-out, border-color 140ms ease-out; } .ds-button-primary:hover { border-color: #244441; background: #244441; } .ds-button-primary:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; } .ds-button-primary:active { background: #244441; } .ds-button-primary:disabled { border-color: var(--rule); background: #e8e7e1; color: #66706b; cursor: not-allowed; }"
+    },
+    {
+      "name": "Booking Button",
+      "kind": "button",
+      "refersTo": "button-book",
+      "description": "A terracotta action reserved for requesting a student equipment booking.",
+      "html": "<button class=\"ds-button-book\">Book</button>",
+      "css": ".ds-button-book { min-height: 40px; padding: 8px 13px; border: 1px solid #a74623; border-radius: 0; background: #a74623; color: var(--white); font: 700 0.84rem/1.2 \"IBM Plex Sans\", sans-serif; cursor: pointer; transition: background-color 140ms ease-out, border-color 140ms ease-out; } .ds-button-book:hover { border-color: #873918; background: #873918; } .ds-button-book:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; } .ds-button-book:active { background: #873918; } .ds-button-book:disabled { border-color: var(--rule); background: #e8e7e1; color: #66706b; cursor: not-allowed; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "A bordered, quieter action for cancel, sign-out, and supporting tools.",
+      "html": "<button class=\"ds-button-secondary\">Cancel</button>",
+      "css": ".ds-button-secondary { min-height: 40px; padding: 8px 13px; border: 1px solid var(--rule-dark); border-radius: 0; background: var(--sheet); color: var(--ink); font: 700 0.84rem/1.2 \"IBM Plex Sans\", sans-serif; cursor: pointer; transition: background-color 140ms ease-out, border-color 140ms ease-out; } .ds-button-secondary:hover { border-color: var(--teal); background: var(--teal-pale); } .ds-button-secondary:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; } .ds-button-secondary:active { background: var(--teal-pale); }"
+    },
+    {
+      "name": "Search Field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "A square, bordered search control with a drawn inline magnifier and sheet surface.",
+      "html": "<label class=\"ds-search\"><svg viewBox=\"0 0 20 20\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" aria-hidden=\"true\"><circle cx=\"8.5\" cy=\"8.5\" r=\"5.5\"></circle><path d=\"m13 13 4 4\"></path></svg><input type=\"search\" aria-label=\"Search equipment\" placeholder=\"Search equipment\"></label>",
+      "css": ".ds-search { display: flex; width: min(100%, 300px); min-height: 42px; align-items: center; gap: 8px; padding: 0 10px; border: 1px solid var(--rule-dark); background: var(--sheet); color: var(--muted); } .ds-search input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ink); font: 400 0.9rem/1.5 \"IBM Plex Sans\", sans-serif; } .ds-search:focus-within { outline: 3px solid var(--focus); outline-offset: 3px; } .ds-search input::placeholder { color: #64706b; opacity: 1; }"
+    },
+    {
+      "name": "Register Navigation",
+      "kind": "nav",
+      "refersTo": "site-nav",
+      "description": "Quiet text links with a fine terracotta rule for the current view.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Main navigation\"><a href=\"#inventory\" aria-current=\"page\">Inventory</a><a href=\"#checkouts\">Checkouts</a></nav>",
+      "css": ".ds-nav { display: flex; height: 48px; align-items: stretch; gap: 22px; } .ds-nav a { display: inline-flex; align-items: center; border-bottom: 2px solid transparent; color: var(--muted); font: 650 0.875rem/1.2 \"IBM Plex Sans\", sans-serif; text-decoration: none; transition: color 140ms ease-out, border-color 140ms ease-out; } .ds-nav a:hover, .ds-nav a[aria-current] { border-color: var(--stamp); color: var(--ink); } .ds-nav a:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }"
+    },
+    {
+      "name": "Selected Filter",
+      "kind": "chip",
+      "refersTo": "filter-button",
+      "description": "A plain-text category or status filter whose selected state is underlined, not boxed.",
+      "html": "<button class=\"ds-filter\" aria-pressed=\"true\">Sensors <span>3</span></button>",
+      "css": ".ds-filter { min-height: 38px; padding: 5px 0; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--muted); font: 650 0.86rem/1.3 \"IBM Plex Sans\", sans-serif; cursor: pointer; } .ds-filter:hover, .ds-filter[aria-pressed=\"true\"] { border-color: var(--stamp); color: var(--ink); } .ds-filter span { margin-left: 5px; color: var(--muted); font: 400 0.72rem/1.3 \"IBM Plex Mono\", monospace; } .ds-filter:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }"
+    },
+    {
+      "name": "Checkout Status",
+      "kind": "custom",
+      "refersTo": "state-tag",
+      "description": "A labeled custody state with a small dot; color supplements rather than replaces the word.",
+      "html": "<span class=\"ds-state ds-state-booked\">Booked</span>",
+      "css": ".ds-state { display: inline-flex; align-items: center; gap: 7px; color: var(--ink); font: 700 0.76rem/1.4 \"IBM Plex Sans\", sans-serif; white-space: nowrap; } .ds-state::before { width: 7px; height: 7px; border: 1px solid currentColor; border-radius: 50%; content: \"\"; } .ds-state-booked { color: #81501f; } .ds-state-booked::before { background: #e3b46b; } .ds-state-collected { color: #355a78; } .ds-state-collected::before { background: #7eabc9; } .ds-state-returned { color: var(--success); } .ds-state-returned::before { background: #82a88b; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Tool-Crib Movement Ledger",
+    "overview": "ROLIM turns equipment browsing and custody changes into a clear working record. The interface borrows the legibility of a lab register: warm paper, dark ink, quiet rules, restrained signal color, and locally hosted IBM Plex type. Real equipment photographs and item IDs keep the records tied to physical tools rather than abstract dashboard metrics.\n\nThe visual system is deliberately flat and operational. Space separates tasks; fine rules organize related information; color distinguishes action and status. On narrow screens, register rows reflow into readable item records, while the administrator's wide checkout table remains horizontally scrollable rather than hiding its columns.",
+    "keyCharacteristics": [
+      "Fine ruled registers instead of stacks of generic cards.",
+      "Separate quantities for bookable units and physical units in the lab.",
+      "Tabular dates and item IDs set in a dedicated mono face.",
+      "Functional teal with a restrained terracotta action signal.",
+      "Square, lightly bordered controls and surfaces."
+    ],
+    "rules": [
+      {
+        "name": "The Custody Is Not Reservation Rule",
+        "body": "A booking does not imply a physical stock change; collection and return are distinct recorded events.",
+        "section": "colors"
+      },
+      {
+        "name": "The Signal Has a Job Rule",
+        "body": "Teal identifies a primary workflow action; terracotta marks booking and current-state signals. Keep both accents tied to interaction or status.",
+        "section": "colors"
+      },
+      {
+        "name": "The Mono Has a Job Rule",
+        "body": "Monospace is for identifiers, quantities, and recorded times, not for general-purpose technical decoration.",
+        "section": "typography"
+      },
+      {
+        "name": "The Register Before the Dashboard Rule",
+        "body": "Put the current operational queue first, then physical stock and inventory tools. Keep the student surface focused on searchable equipment records.",
+        "section": "layout"
+      },
+      {
+        "name": "The Flat-By-Default Rule",
+        "body": "A register surface earns a shadow only when it overlays and interrupts the underlying workflow.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do retain the warm paper page ground and high-contrast ink hierarchy.",
+      "Do show bookable quantity separately from physical in-lab quantity.",
+      "Do preserve item QR identity, timestamps, and status labels in administrator records.",
+      "Do use real equipment photography in the register when an image exists.",
+      "Do preserve keyboard focus, readable disabled states, and reduced-motion behavior."
+    ],
+    "donts": [
+      "Don't treat a booking as a collection or return event.",
+      "Don't replace the ruled registers with repeated icon-and-copy cards or oversized dashboard metrics.",
+      "Don't use monospace for ordinary prose or apply accent color without an action or status role.",
+      "Don't hide checkout columns on narrow screens; let the register scroll.",
+      "Don't introduce rounded cards, decorative gradients, or shadows on flat record surfaces."
+    ]
+  }
+}
